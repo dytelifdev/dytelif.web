@@ -16,10 +16,10 @@
   "dependencies": {
     "@sanity/icons": "^5.4.0",
     "@sanity/locale-tr-tr": "^1.2.38",
-    "@sanity/vision": "^6.24.0",
+    "@sanity/vision": "^6.28.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "sanity": "^6.24.0",
+    "sanity": "^6.28.2",
     "styled-components": "^6.6.0"
   },
   "devDependencies": {
