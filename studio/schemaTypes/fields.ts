@@ -78,3 +78,71 @@ export const seoField = defineField({
   type: "seo",
   group: "seo",
 });
+
+type LocaleFieldOptions = {
+  name: string;
+  title: string;
+  description?: string;
+  group?: string;
+  /** Character limit per language. */
+  max?: number;
+};
+
+/**
+ * Turkish and English side by side in one field. The site shows the visitor's language;
+ * a language left empty falls back to the text written in the site's code.
+ */
+export function localeStringField({ name, title, description, group, max }: LocaleFieldOptions) {
+  return defineField({
+    name,
+    title,
+    description,
+    group,
+    type: "object",
+    options: { columns: 2 },
+    fields: [
+      defineField({ name: "tr", title: "Türkçe", type: "string", validation: (rule) => (max ? rule.max(max) : rule) }),
+      defineField({ name: "en", title: "English", type: "string", validation: (rule) => (max ? rule.max(max) : rule) }),
+    ],
+  });
+}
+
+export function localeTextField({ name, title, description, group, max }: LocaleFieldOptions) {
+  return defineField({
+    name,
+    title,
+    description,
+    group,
+    type: "object",
+    fields: [
+      defineField({
+        name: "tr",
+        title: "Türkçe",
+        type: "text",
+        rows: 3,
+        validation: (rule) => (max ? rule.max(max) : rule),
+      }),
+      defineField({
+        name: "en",
+        title: "English",
+        type: "text",
+        rows: 3,
+        validation: (rule) => (max ? rule.max(max) : rule),
+      }),
+    ],
+  });
+}
+
+export function localeBlockField({ name, title, description, group }: LocaleFieldOptions) {
+  return defineField({
+    name,
+    title,
+    description,
+    group,
+    type: "object",
+    fields: [
+      defineField({ name: "tr", title: "Türkçe", type: "blockContent" }),
+      defineField({ name: "en", title: "English", type: "blockContent" }),
+    ],
+  });
+}

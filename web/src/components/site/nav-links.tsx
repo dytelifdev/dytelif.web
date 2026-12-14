@@ -4,27 +4,32 @@ import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { Locale } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
+import type { NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-export type NavItem = { href: string; label: string; children?: { href: string; label: string }[] };
+export type { NavItem };
 
 export function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 const linkClass =
-  "flex min-h-11 items-center gap-1 rounded-lg px-3 text-[0.9375rem] font-semibold text-ink/80 transition-colors hover:bg-brand-soft hover:text-brand aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand";
+  "flex min-h-11 items-center gap-1 rounded-lg px-3 text-[0.9375rem] font-semibold whitespace-nowrap text-ink/80 transition-colors hover:bg-brand-soft hover:text-brand aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand";
 
 /**
- * Services menu: opens on hover, or with the arrow button from the keyboard; closes on
- * leave, Escape, outside click, choosing an item, and every route change.
+ * Dropdown (specialties, services): opens on hover, or with the arrow button from the keyboard;
+ * closes on leave, Escape, outside click, choosing an item, and every route change.
  */
 function SubMenu({
   item,
   pathname,
+  locale,
 }: {
   item: NavItem & { children: NonNullable<NavItem["children"]> };
   pathname: string;
+  locale: Locale;
 }) {
   const [open, setOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
@@ -48,6 +53,7 @@ function SubMenu({
     setOpenedAt(pathname);
     setOpen(true);
   };
+  const menuId = `menu-${item.href.split("/").pop()}`;
 
   return (
     <li
@@ -67,8 +73,8 @@ function SubMenu({
       <button
         type="button"
         aria-expanded={visible}
-        aria-controls="hizmetler-menusu"
-        aria-label={`${item.label} alt menüsü`}
+        aria-controls={menuId}
+        aria-label={`${item.label} ${ui(locale).submenu}`}
         onClick={() => (visible ? setOpen(false) : show())}
         className="-ml-1 grid size-8 place-items-center rounded-md text-ink/70 transition-colors hover:text-brand"
       >
@@ -77,12 +83,8 @@ function SubMenu({
           className={cn("size-4 transition-transform duration-200", visible && "rotate-180")}
         />
       </button>
-      <div
-        id="hizmetler-menusu"
-        hidden={!visible}
-        className="absolute top-full left-1/2 z-50 w-76 -translate-x-1/2 pt-3"
-      >
-        <ul className="rounded-xl border border-line bg-paper p-2 shadow-float">
+      <div id={menuId} hidden={!visible} className="absolute top-full left-1/2 z-50 w-max -translate-x-1/2 pt-3">
+        <ul className="min-w-60 rounded-xl border border-line bg-paper p-2 shadow-float">
           {item.children.map((child) => (
             <li key={child.href}>
               <Link
@@ -90,7 +92,7 @@ function SubMenu({
                 prefetch
                 aria-current={pathname === child.href ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center rounded-lg px-3 py-2 text-[0.9375rem] font-medium text-ink/85 transition-colors hover:bg-brand-soft hover:text-brand aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand"
+                className="flex min-h-11 items-center rounded-lg px-3 py-2 text-[0.9375rem] font-medium whitespace-nowrap text-ink/85 transition-colors hover:bg-brand-soft hover:text-brand aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand"
               >
                 {child.label}
               </Link>
@@ -103,14 +105,14 @@ function SubMenu({
 }
 
 /** Desktop navigation. State is a green tint, never an underline. */
-export function NavLinks({ items, className }: { items: NavItem[]; className?: string }) {
+export function NavLinks({ items, locale, className }: { items: NavItem[]; locale: Locale; className?: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Ana menü" className={className}>
+    <nav aria-label={ui(locale).mainMenu} className={className}>
       <ul className="flex items-center gap-0.5">
         {items.map((item) =>
           item.children?.length ? (
-            <SubMenu key={item.href} item={{ ...item, children: item.children }} pathname={pathname} />
+            <SubMenu key={item.href} item={{ ...item, children: item.children }} pathname={pathname} locale={locale} />
           ) : (
             <li key={item.href}>
               <Link

@@ -16,18 +16,14 @@ beforeEach(() => {
 
 describe("Sanity readers", () => {
   // Regression: a cached HTTP response without tags survived revalidateTag and served
-  // stale announcements after a publish.
+  // stale content after a publish.
   it.each([
     ["getSettings", []],
-    ["getServices", []],
-    ["getService", ["ornek"]],
+    ["getOfferingContent", []],
     ["getPosts", []],
     ["getPost", ["ornek"]],
-    ["getGallery", []],
-    ["getAnnouncements", []],
-    ["getAnnouncement", ["ornek"]],
-    ["getProducts", []],
     ["getPartners", []],
+    ["getTestimonials", []],
     ["getSitemapEntries", []],
   ] as const)("%s bypasses the fetch cache so only the tagged entry caches", async (name, args) => {
     await (reader[name] as (...a: string[]) => Promise<unknown>)(...args);

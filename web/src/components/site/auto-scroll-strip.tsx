@@ -10,7 +10,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * for visitors who prefer reduced motion. Embla starts only when the strip comes
  * near the viewport, so it adds no work to the first load.
  */
-export function AutoScrollStrip({ label, children }: { label: string; children: ReactNode }) {
+export function AutoScrollStrip({
+  label,
+  roleDescription,
+  children,
+}: {
+  label: string;
+  /** What assistive tech calls the strip, in the page's language. */
+  roleDescription: string;
+  children: ReactNode;
+}) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, dragFree: true, align: "start" }, [
     AutoScroll({ speed: 0.7, startDelay: 400, stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true }),
   ]);
@@ -40,7 +49,13 @@ export function AutoScrollStrip({ label, children }: { label: string; children: 
   }, [emblaApi]);
 
   return (
-    <div ref={regionRef} role="region" aria-roledescription="kayan şerit" aria-label={label} className="mt-10 lg:mt-12">
+    <div
+      ref={regionRef}
+      role="region"
+      aria-roledescription={roleDescription}
+      aria-label={label}
+      className="mt-10 lg:mt-12"
+    >
       {/* relative: the slides' visually hidden labels are absolutely positioned. Before Embla
           starts there is no transform to contain them, so without it they escape this clip,
           widen the page to ~1850px and make phones zoom out (menu, header and WhatsApp

@@ -35,6 +35,21 @@ export const testimonial = defineType({
       validation: (rule) => rule.required().max(480),
     }),
     defineField({
+      name: "contextEn",
+      title: "Kısa bilgi (English)",
+      description: "İngilizce sitede görünür, ör. Online client · 3 months.",
+      type: "string",
+      validation: (rule) => rule.max(60),
+    }),
+    defineField({
+      name: "quoteEn",
+      title: "Yorum (English)",
+      description: "İsteğe bağlı çeviri. Boşsa İngilizce sitede yorum Türkçe hâliyle gösterilir.",
+      type: "text",
+      rows: 5,
+      validation: (rule) => rule.max(480),
+    }),
+    defineField({
       name: "consent",
       title: "Danışanın yayın izni var",
       description: "İzin alınmamış yorum yayımlanamaz.",

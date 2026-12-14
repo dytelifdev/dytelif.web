@@ -1,0 +1,102 @@
+import type { Locale, Localized } from "./config";
+import { localeFromPath } from "./config";
+
+/** Every fixed page in both languages. Turkish URLs are the original ones and never change. */
+export const PAGES = {
+  home: { tr: "/", en: "/en" },
+  about: { tr: "/hakkimda", en: "/en/about" },
+  specialties: { tr: "/uzmanlik-alanlari", en: "/en/specialties" },
+  services: { tr: "/hizmetler", en: "/en/services" },
+  blog: { tr: "/blog", en: "/en/blog" },
+  faq: { tr: "/sss", en: "/en/faq" },
+  contact: { tr: "/iletisim", en: "/en/contact" },
+  appointment: { tr: "/randevu", en: "/en/appointment" },
+  kvkk: { tr: "/kvkk", en: "/en/privacy-notice" },
+  privacy: { tr: "/gizlilik-politikasi", en: "/en/privacy-policy" },
+  cookies: { tr: "/cerez-politikasi", en: "/en/cookie-policy" },
+} as const satisfies Record<string, Localized<string>>;
+
+export type PageKey = keyof typeof PAGES;
+
+export function pagePath(key: PageKey, locale: Locale) {
+  return PAGES[key][locale];
+}
+
+/**
+ * Specialties (uzmanlık alanları) and services (hizmetler): the id is the Turkish slug.
+ * Order here is the order of every list and menu.
+ */
+export const OFFERING_ROUTES = {
+  "yetiskin-beslenmesi": { kind: "specialty", en: "adult-nutrition" },
+  "kilo-yonetimi": { kind: "specialty", en: "weight-management" },
+  "anne-ve-cocuk-beslenmesi": { kind: "specialty", en: "mother-and-child-nutrition" },
+  "gebelik-donemi-beslenmesi": { kind: "specialty", en: "pregnancy-nutrition" },
+  "emzirme-donemi-beslenmesi": { kind: "specialty", en: "breastfeeding-nutrition" },
+  "ileri-yas-beslenmesi": { kind: "specialty", en: "senior-nutrition" },
+  "hastaliklarda-beslenme": { kind: "specialty", en: "nutrition-for-health-conditions" },
+  "diyabette-beslenme": { kind: "specialty", en: "diabetes-nutrition" },
+  "yuz-yuze-danismanlik": { kind: "service", en: "in-person-consultation" },
+  "online-beslenme-danismanligi": { kind: "service", en: "online-consultation" },
+  "vucut-analizi-ve-olcum": { kind: "service", en: "body-analysis-and-measurement" },
+} as const satisfies Record<string, { kind: "specialty" | "service"; en: string }>;
+
+export type OfferingId = keyof typeof OFFERING_ROUTES;
+export type OfferingKind = (typeof OFFERING_ROUTES)[OfferingId]["kind"];
+
+export const OFFERING_IDS = Object.keys(OFFERING_ROUTES) as OfferingId[];
+
+export function offeringSlug(id: OfferingId, locale: Locale) {
+  return locale === "tr" ? id : OFFERING_ROUTES[id].en;
+}
+
+export function offeringIndex(kind: OfferingKind): PageKey {
+  return kind === "specialty" ? "specialties" : "services";
+}
+
+export function offeringPath(id: OfferingId, locale: Locale) {
+  return `${pagePath(offeringIndex(OFFERING_ROUTES[id].kind), locale)}/${offeringSlug(id, locale)}`;
+}
+
+/** The offering a slug names in one language, if it belongs to the given index. */
+export function offeringBySlug(kind: OfferingKind, slug: string, locale: Locale): OfferingId | undefined {
+  return OFFERING_IDS.find((id) => OFFERING_ROUTES[id].kind === kind && offeringSlug(id, locale) === slug);
+}
+
+/**
+ * The same page in the other language, for the language switch. Blog posts exist only in
+ * Turkish, so an English visitor lands on the blog index; unknown paths go to the home page.
+ */
+export function alternatePath(pathname: string, target: Locale): string {
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const source = localeFromPath(clean);
+  if (source === target) return clean;
+
+  for (const key of Object.keys(PAGES) as PageKey[]) {
+    if (PAGES[key][source] === clean) return PAGES[key][target];
+  }
+  for (const kind of ["specialty", "service"] as const) {
+    const base = pagePath(offeringIndex(kind), source);
+    if (clean.startsWith(`${base}/`)) {
+      const id = offeringBySlug(kind, clean.slice(base.length + 1), source);
+      return id ? offeringPath(id, target) : pagePath(offeringIndex(kind), target);
+    }
+  }
+  if (clean.startsWith(`${PAGES.blog[source]}/`)) return PAGES.blog[target];
+  return PAGES.home[target];
+}
+
+/** canonical + hreflang links for a page that exists in both languages. */
+export function languageAlternates(paths: Localized<string>, locale: Locale) {
+  return {
+    canonical: paths[locale],
+    languages: { tr: paths.tr, en: paths.en, "x-default": paths.tr },
+  };
+}
+
+export function pageAlternates(key: PageKey, locale: Locale) {
+  return languageAlternates(PAGES[key], locale);
+}
+
+export function offeringAlternates(id: OfferingId, locale: Locale) {
+  return languageAlternates({ tr: offeringPath(id, "tr"), en: offeringPath(id, "en") }, locale);
+}

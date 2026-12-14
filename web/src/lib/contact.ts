@@ -2,8 +2,6 @@ import "server-only";
 import { getSettings } from "@/sanity/fetch";
 import { mapsHref, SITE, type Address, type SocialNetwork } from "./site";
 
-const ALWAYS_SHOWN = new Set<SocialNetwork>(["instagram", "x", "facebook", "linkedin"]);
-
 /** Contact details: Site ayarları in Sanity first, confirmed defaults otherwise. */
 export async function getContact() {
   const s = await getSettings();
@@ -16,8 +14,7 @@ export async function getContact() {
     city: a?.city || SITE.address.city,
   };
   const instagramUrl = s?.instagramUrl || SITE.instagramUrl;
-  // Instagram, X, Facebook and LinkedIn always show (an icon without a link until its address
-  // is entered in Studio); TikTok and YouTube appear only once they have an address.
+  // Only accounts with an address show: an icon that goes nowhere is left out entirely.
   const socials = (
     [
       ["instagram", instagramUrl],
@@ -27,7 +24,7 @@ export async function getContact() {
       ["tiktok", s?.tiktokUrl],
       ["youtube", s?.youtubeUrl],
     ] as [SocialNetwork, string | null | undefined][]
-  ).flatMap(([network, url]) => (url || ALWAYS_SHOWN.has(network) ? [{ network, url: url || null }] : []));
+  ).flatMap(([network, url]) => (url ? [{ network, url }] : []));
 
   return {
     address,

@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import type { Locale } from "@/i18n/config";
+import { pagePath } from "@/i18n/routes";
+import { ui } from "@/i18n/ui";
 
 const KEY = "cerez-bildirimi";
 const CHANGE = "cerez-bildirimi-degisti";
@@ -34,7 +37,7 @@ function readAnswer() {
  * A small card, bottom left. While it is open, <html data-cookie-notice> lifts the
  * WhatsApp button above it on phones, where the card spans the width.
  */
-export function CookieNotice() {
+export function CookieNotice({ locale }: { locale: Locale }) {
   // The server renders nothing; the browser shows the notice until it is accepted.
   const answer = useSyncExternalStore(subscribe, readAnswer, () => "kabul");
   const open = answer !== "kabul";
@@ -59,6 +62,7 @@ export function CookieNotice() {
   }, [open]);
 
   if (!open) return null;
+  const t = ui(locale);
 
   function accept() {
     acceptedInMemory = true;
@@ -74,20 +78,20 @@ export function CookieNotice() {
     <div
       ref={ref}
       role="region"
-      aria-label="Çerez bildirimi"
+      aria-label={t.cookieRegion}
       className="fixed inset-x-3 bottom-3 z-50 rounded-xl border border-line bg-paper p-4 text-ink shadow-float sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-sm sm:p-5"
     >
       <p className="text-sm leading-relaxed">
-        Bu site yalnızca gerekli teknolojileri kullanır; reklam veya takip çerezi yoktur.{" "}
+        {t.cookieText}{" "}
         <Link
-          href="/cerez-politikasi"
+          href={pagePath("cookies", locale)}
           className="font-semibold text-brand underline decoration-brass/60 underline-offset-[0.2em] transition-colors hover:decoration-brand"
         >
-          Çerez Politikası
+          {t.cookieLink}
         </Link>
       </p>
       <Button type="button" size="sm" onClick={accept} className="mt-3 w-full sm:w-auto">
-        Tamam
+        {t.cookieOk}
       </Button>
     </div>
   );

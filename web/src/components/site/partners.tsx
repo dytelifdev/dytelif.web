@@ -1,4 +1,6 @@
 import { SanityImage } from "@/components/sanity-image";
+import type { Locale } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
 import { instagramHref } from "@/lib/site";
 import { getPartners } from "@/sanity/fetch";
 import { hasImage } from "@/sanity/image";
@@ -7,6 +9,26 @@ import { AutoScrollStrip } from "./auto-scroll-strip";
 import { Container, Section, SectionHeader, type Tone } from "./section";
 
 type Partner = PARTNERS_QUERY_RESULT[number];
+
+const COPY = {
+  tr: {
+    title: "İş birliklerim",
+    lead: "Bursa'da birlikte çalıştığım stüdyolar, uzmanlar ve markalar.",
+    strip: "İş birlikleri",
+    instagram: "Instagram hesabı, yeni sekmede açılır",
+  },
+  en: {
+    title: "Collaborations",
+    lead: "Studios, specialists and brands I work with in Bursa.",
+    strip: "Collaborations",
+    instagram: "Instagram account, opens in a new tab",
+  },
+} as const;
+
+/** Whether the band has anything to show; pages use it to alternate their band colours. */
+export async function hasPartners() {
+  return (await getPartners()).length > 0;
+}
 
 const initials = (name: string) =>
   name
@@ -22,25 +44,30 @@ const initials = (name: string) =>
  * its own. The whole card opens the partner's Instagram; the handle itself is not
  * printed. Renders nothing until at least one partner is published in Sanity.
  */
-export async function Partners({ tone = "ivory" }: { tone?: Tone }) {
-  const partners = await getPartners();
+export async function Partners({ locale, tone = "ivory" }: { locale: Locale; tone?: Tone }) {
+  // English pages show the English field when Studio has one.
+  const partners = (await getPartners()).map((partner) => ({
+    ...partner,
+    category: (locale === "en" && partner.categoryEn?.trim()) || partner.category,
+  }));
+  const t = COPY[locale];
   if (partners.length === 0) return null;
   // Short lists are repeated so the loop always has enough cards to fill wide screens.
   const slides = partners.length < 6 ? [...partners, ...partners] : partners;
   return (
     <Section tone={tone} aria-labelledby="is-birlikleri" className="py-16 sm:py-20 lg:py-24">
       <Container>
-        <SectionHeader
-          id="is-birlikleri"
-          title="İş birliklerim"
-          lead="Bursa'da birlikte çalıştığım stüdyolar, uzmanlar ve markalar."
-          className="mb-0 lg:mb-0"
-        />
+        <SectionHeader id="is-birlikleri" title={t.title} lead={t.lead} className="mb-0 lg:mb-0" />
       </Container>
       <div className="mx-auto max-w-384">
-        <AutoScrollStrip label="İş birlikleri">
+        <AutoScrollStrip label={t.strip} roleDescription={ui(locale).scrollingStrip}>
           {slides.map((partner, i) => (
-            <PartnerSlide key={`${partner._id}-${i}`} partner={partner} duplicate={i >= partners.length} />
+            <PartnerSlide
+              key={`${partner._id}-${i}`}
+              partner={partner}
+              duplicate={i >= partners.length}
+              instagramLabel={t.instagram}
+            />
           ))}
         </AutoScrollStrip>
       </div>
@@ -48,7 +75,15 @@ export async function Partners({ tone = "ivory" }: { tone?: Tone }) {
   );
 }
 
-function PartnerSlide({ partner, duplicate }: { partner: Partner; duplicate: boolean }) {
+function PartnerSlide({
+  partner,
+  duplicate,
+  instagramLabel,
+}: {
+  partner: Partner;
+  duplicate: boolean;
+  instagramLabel: string;
+}) {
   const name = partner.name ?? "";
   const meta = [partner.category, partner.area].filter(Boolean).join(" · ");
   const body = (
@@ -82,7 +117,7 @@ function PartnerSlide({ partner, duplicate }: { partner: Partner; duplicate: boo
           className={`${card} hover:border-brand/40`}
         >
           {body}
-          <span className="sr-only">, Instagram hesabı, yeni sekmede açılır</span>
+          <span className="sr-only">, {instagramLabel}</span>
         </a>
       ) : (
         <div className={card}>{body}</div>

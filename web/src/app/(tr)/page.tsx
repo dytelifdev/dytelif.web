@@ -1,0 +1,8 @@
+import type { Metadata } from "next";
+import { HomeView, homeMetadata } from "@/components/views/home-view";
+
+export const metadata: Metadata = homeMetadata("tr");
+
+export default function Page() {
+  return <HomeView locale="tr" />;
+}

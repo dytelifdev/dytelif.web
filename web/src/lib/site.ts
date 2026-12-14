@@ -1,15 +1,11 @@
 /**
  * Verified fallbacks used until (or unless) the editor fills Site ayarları in Sanity.
- * Every value here was confirmed by the client; do not add unconfirmed facts.
+ * Every value here was confirmed by the client; do not add unconfirmed facts. Copy in both
+ * languages lives in content/general.ts.
  */
 export const SITE = {
   name: "Dyt. Elif Sude Özkan",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://dytelifsudeozkan.com").replace(/\/$/, ""),
-  description:
-    "Diyetisyen Elif Sude Özkan ile kişiye özel beslenme danışmanlığı: Nilüfer, Bursa'da yüz yüze, Türkiye'nin her yerinden online. Ölçümle başlayan, takiple kalıcı olan programlar.",
-  headline: "Beslenmenizi hayatınıza göre tasarlayalım.",
-  intro:
-    "Ölçümle başlayan, size özel kurulan ve düzenli takiple alışkanlığa dönüşen bir beslenme danışmanlığı. Nilüfer'de yüz yüze ya da Türkiye'nin her yerinden online.",
   whatsapp: "905330167278",
   phoneDisplay: "+90 533 016 72 78",
   email: "info.elifsudeozkan@gmail.com",
@@ -46,23 +42,6 @@ export function instagramHref(handle: string) {
   return `https://www.instagram.com/${handle}/`;
 }
 
-export const NAV = [
-  { href: "/hakkimda", label: "Hakkımda" },
-  { href: "/hizmetler", label: "Hizmetler" },
-  { href: "/blog", label: "Blog" },
-  { href: "/galeri", label: "Galeri" },
-  { href: "/duyurular", label: "Duyurular" },
-  { href: "/urunler", label: "Ürünlerimiz" },
-  { href: "/iletisim", label: "İletişim" },
-] as const;
-
-/** Information pages listed under "Kurumsal" in the footer. */
-export const LEGAL = [
-  { href: "/kvkk", label: "KVKK Aydınlatma Metni" },
-  { href: "/gizlilik-politikasi", label: "Gizlilik Politikası" },
-  { href: "/cerez-politikasi", label: "Çerez Politikası" },
-] as const;
-
 export type SocialNetwork = "instagram" | "x" | "facebook" | "linkedin" | "tiktok" | "youtube";
 
 export const SOCIAL_LABELS: Record<SocialNetwork, string> = {
@@ -85,5 +64,8 @@ export function whatsappHref(number: string, text?: string) {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
-export const WHATSAPP_GREETING =
-  "Merhaba, web sitenizden ulaşıyorum. Beslenme danışmanlığı hakkında bilgi almak istiyorum.";
+/** Opens a direct message to the Instagram account (Instagram's own ig.me short link). */
+export function instagramDmHref(profileUrl: string) {
+  const match = profileUrl.match(/instagram\.com\/([^/?#]+)/i);
+  return match ? `https://ig.me/m/${match[1]}` : profileUrl;
+}

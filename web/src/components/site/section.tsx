@@ -9,6 +9,14 @@ export function Container({ className, ...props }: ComponentProps<"div">) {
 /** Ivory is the page, sand the alternating band; green and night green are the dark bands. */
 export type Tone = "ivory" | "sand" | "green" | "deep";
 
+/**
+ * Alternating light tones for a run of `count` bands, counted back from the end so the
+ * last one is always ivory and meets the footer's ivory edge without a seam.
+ */
+export function tonesFromEnd(count: number): ("ivory" | "sand")[] {
+  return Array.from({ length: count }, (_, i) => ((count - 1 - i) % 2 === 0 ? "ivory" : "sand"));
+}
+
 const toneClass: Record<Tone, string> = {
   ivory: "bg-ivory",
   sand: "bg-sand",

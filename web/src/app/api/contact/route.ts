@@ -1,12 +1,53 @@
 import { Resend } from "resend";
-import { FORMAT_LABELS, inquirySchema, PREFERRED_CHANNELS, type Inquiry } from "@/lib/inquiry";
+import { offeringTitleTr } from "@/content/offerings";
+import type { Locale } from "@/i18n/config";
+import {
+  FORMAT_LABELS,
+  inquirySchema,
+  NOT_SURE_LABEL,
+  NOT_SURE_SERVICE,
+  PREFERRED_CHANNELS,
+  type Inquiry,
+} from "@/lib/inquiry";
 
 const MAX_BODY_BYTES = 12_000;
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const isProduction = process.env.NODE_ENV === "production";
 
+/** Answers in the language of the page the form was sent from. */
+const REPLIES = {
+  tr: {
+    tooLong: "Mesaj çok uzun.",
+    unreadable: "Form verisi okunamadı.",
+    invalid: "Lütfen formdaki işaretli alanları kontrol edin.",
+    received: "Mesajınız alındı.",
+    unconfigured: "Form şu anda yapılandırılıyor. Lütfen WhatsApp'tan yazın.",
+    checkFailed: "Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar deneyin.",
+    checkError: "Güvenlik doğrulamasına ulaşılamadı. Biraz sonra tekrar deneyin.",
+    sendError: "Mesaj şu anda iletilemedi. Lütfen biraz sonra tekrar deneyin ya da WhatsApp'tan yazın.",
+    sent: "Mesajınız iletildi. En kısa sürede size dönüş yapılacak.",
+  },
+  en: {
+    tooLong: "The message is too long.",
+    unreadable: "The form data couldn't be read.",
+    invalid: "Please check the highlighted fields in the form.",
+    received: "Your message has been received.",
+    unconfigured: "The form is being set up right now. Please message me on WhatsApp.",
+    checkFailed: "The security check couldn't be completed. Refresh the page and try again.",
+    checkError: "The security check couldn't be reached. Please try again shortly.",
+    sendError: "The message couldn't be delivered right now. Please try again shortly or message me on WhatsApp.",
+    sent: "Your message has been sent. You'll hear back as soon as possible.",
+  },
+} as const satisfies Record<Locale, Record<string, string>>;
+
 function reply(status: number, message: string) {
   return Response.json({ ok: status < 300, message }, { status });
+}
+
+/** The chosen offering in Turkish; older free-text values pass through unchanged. */
+function serviceLabel(value: string) {
+  if (value === NOT_SURE_SERVICE) return NOT_SURE_LABEL.tr;
+  return offeringTitleTr(value) ?? value;
 }
 
 function escapeHtml(value: string) {
@@ -44,15 +85,16 @@ async function verifyTurnstile(token: string, ip: string | null) {
   }
 }
 
-function composeEmail(data: Inquiry) {
+function composeEmail(data: Inquiry, locale: Locale) {
   const rows: [string, string][] = [
     ["Ad soyad", data.name],
     ["E-posta", data.email || "-"],
     ["Telefon", data.phone || "-"],
   ];
+  if (locale === "en") rows.push(["Dil", "İngilizce sayfadan gönderildi"]);
   if (data.kind === "appointment") {
     rows.push(
-      ["Hizmet", data.service],
+      ["Hizmet", serviceLabel(data.service)],
       ["Görüşme şekli", FORMAT_LABELS[data.format]],
       ["Dönüş tercihi", PREFERRED_CHANNELS[data.preferredChannel]],
     );
@@ -84,37 +126,43 @@ function composeEmail(data: Inquiry) {
 <p style="margin:20px 0 0;font-size:13px;color:#5b6a60">Bu e-posta web sitesindeki formdan gönderildi. Randevu otomatik oluşturulmaz; lütfen kişiye dönüş yapın.</p>
 </div>`;
 
-  const subject = oneLine(`${data.kind === "appointment" ? "Randevu talebi" : "İletişim"}: ${data.name}`);
+  const subject = oneLine(
+    `${locale === "en" ? "[EN] " : ""}${data.kind === "appointment" ? "Randevu talebi" : "İletişim"}: ${data.name}`,
+  );
   return { subject, text, html };
 }
 
 export async function POST(request: Request) {
+  // Before the body is read the language is unknown; Turkish is the site's own.
   const length = Number(request.headers.get("content-length") || 0);
-  if (length > MAX_BODY_BYTES) return reply(413, "Mesaj çok uzun.");
+  if (length > MAX_BODY_BYTES) return reply(413, REPLIES.tr.tooLong);
 
   let body: Record<string, unknown>;
   try {
     const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) return reply(413, "Mesaj çok uzun.");
+    if (raw.length > MAX_BODY_BYTES) return reply(413, REPLIES.tr.tooLong);
     body = JSON.parse(raw);
   } catch {
-    return reply(400, "Form verisi okunamadı.");
+    return reply(400, REPLIES.tr.unreadable);
   }
 
+  const locale: Locale = body?.locale === "en" ? "en" : "tr";
+  const t = REPLIES[locale];
+
   const parsed = inquirySchema.safeParse(body);
-  if (!parsed.success) return reply(400, "Lütfen formdaki işaretli alanları kontrol edin.");
+  if (!parsed.success) return reply(400, t.invalid);
   const data = parsed.data;
 
   // Honeypot filled: answer like a success so bots learn nothing.
-  if (data.website) return reply(200, "Mesajınız alındı.");
+  if (data.website) return reply(200, t.received);
 
   const ip =
     request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
   const token = typeof body.turnstileToken === "string" ? body.turnstileToken.slice(0, 2048) : "";
   const verdict = await verifyTurnstile(token, ip);
-  if (verdict === "unconfigured") return reply(503, "Form şu anda yapılandırılıyor. Lütfen WhatsApp'tan yazın.");
-  if (verdict === "failed") return reply(403, "Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar deneyin.");
-  if (verdict === "error") return reply(502, "Güvenlik doğrulamasına ulaşılamadı. Biraz sonra tekrar deneyin.");
+  if (verdict === "unconfigured") return reply(503, t.unconfigured);
+  if (verdict === "failed") return reply(403, t.checkFailed);
+  if (verdict === "error") return reply(502, t.checkError);
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
@@ -123,10 +171,10 @@ export async function POST(request: Request) {
     console.error(
       "[contact] e-posta gönderimi yapılandırılmamış (RESEND_API_KEY / RESEND_FROM_EMAIL / CONTACT_TO_EMAIL)",
     );
-    return reply(503, "Form şu anda yapılandırılıyor. Lütfen WhatsApp'tan yazın.");
+    return reply(503, t.unconfigured);
   }
 
-  const { subject, text, html } = composeEmail(data);
+  const { subject, text, html } = composeEmail(data, locale);
   const { error } = await new Resend(apiKey).emails.send({
     from: `Web sitesi formu <${from}>`,
     to: [to],
@@ -139,8 +187,8 @@ export async function POST(request: Request) {
   if (error) {
     // Log the provider's error class only; never the visitor's data.
     console.error("[contact] Resend hatası:", error.name);
-    return reply(502, "Mesaj şu anda iletilemedi. Lütfen biraz sonra tekrar deneyin ya da WhatsApp'tan yazın.");
+    return reply(502, t.sendError);
   }
 
-  return reply(200, "Mesajınız iletildi. En kısa sürede size dönüş yapılacak.");
+  return reply(200, t.sent);
 }

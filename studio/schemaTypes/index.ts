@@ -1,26 +1,13 @@
-import { announcement } from "./documents/announcement";
-import { galleryItem } from "./documents/galleryItem";
+import { offering } from "./documents/offering";
 import { partner } from "./documents/partner";
 import { post } from "./documents/post";
-import { product } from "./documents/product";
-import { service } from "./documents/service";
 import { siteSettings } from "./documents/siteSettings";
 import { testimonial } from "./documents/testimonial";
 import { blockContent } from "./objects/blockContent";
+import { offeringText } from "./objects/offeringText";
 import { seo } from "./objects/seo";
 
-export const schemaTypes = [
-  siteSettings,
-  service,
-  post,
-  galleryItem,
-  announcement,
-  partner,
-  testimonial,
-  product,
-  blockContent,
-  seo,
-];
+export const schemaTypes = [siteSettings, offering, post, partner, testimonial, blockContent, offeringText, seo];
 
-/** Document types that exist exactly once. */
-export const SINGLETONS = new Set(["siteSettings"]);
+/** Fixed sets defined by the site's code: editable, but never created, duplicated or deleted in Studio. */
+export const FIXED_TYPES = new Set(["siteSettings", "offering"]);

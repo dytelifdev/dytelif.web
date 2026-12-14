@@ -7,15 +7,27 @@ import type { z } from "zod";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  appointmentSchema,
-  FORMAT_LABELS,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { Locale } from "@/i18n/config";
+import {
+  CHANNEL_OPTIONS,
+  FORMAT_OPTIONS,
+  inquirySchemas,
+  NOT_SURE_LABEL,
   NOT_SURE_SERVICE,
-  PREFERRED_CHANNELS,
   type AppointmentInput,
+  type MeetingFormat,
 } from "@/lib/inquiry";
-import { consentLabel, FormFooter, Honeypot, MessageField, RequiredMark, SentNotice, TextField } from "./form-parts";
+import { formCopy } from "./copy";
+import { ConsentLabel, FormFooter, Honeypot, MessageField, RequiredMark, SentNotice, TextField } from "./form-parts";
 import { useInquirySubmit } from "./use-inquiry-submit";
 
 const defaults: AppointmentInput = {
@@ -29,6 +41,17 @@ const defaults: AppointmentInput = {
   message: "",
   consent: false,
   website: "",
+};
+
+type AppointmentOutput = z.output<ReturnType<typeof inquirySchemas>["appointment"]>;
+
+/** One select option: the offering id as value, its title in the page's language as label. */
+export type ServiceOption = { value: string; label: string };
+
+/** A service that already says how you meet fills in the format as well. */
+const FORMAT_FOR: Record<string, MeetingFormat> = {
+  "yuz-yuze-danismanlik": "yuz-yuze",
+  "online-beslenme-danismanligi": "online",
 };
 
 function Choices<T extends string>({
@@ -65,31 +88,50 @@ function Choices<T extends string>({
 }
 
 /** Appointment *request*: emails the dietitian, who confirms a time personally. */
-export function AppointmentForm({ services }: { services: string[] }) {
-  const { submit, sent, setSent, setToken, resetKey, turnstileSiteKey, formUnavailable } = useInquirySubmit();
-  const form = useForm<AppointmentInput, unknown, z.output<typeof appointmentSchema>>({
-    resolver: zodResolver(appointmentSchema),
+export function AppointmentForm({
+  locale,
+  specialties,
+  services,
+}: {
+  locale: Locale;
+  specialties: ServiceOption[];
+  services: ServiceOption[];
+}) {
+  const t = formCopy(locale);
+  const { submit, sent, setSent, setToken, resetKey, turnstileSiteKey, formUnavailable } = useInquirySubmit(locale);
+  const form = useForm<AppointmentInput, unknown, AppointmentOutput>({
+    resolver: zodResolver(inquirySchemas(locale).appointment),
     defaultValues: defaults,
     mode: "onTouched",
   });
   const { errors, isSubmitting } = form.formState;
-  const options = [...services, NOT_SURE_SERVICE];
 
-  // A service page links here with ?hizmet=<title>; preselect it when it exists.
+  // A specialty or service page links here with ?hizmet=<id> (or ?service=<id>); preselect it.
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("hizmet");
-    if (requested && services.includes(requested)) form.setValue("service", requested);
-  }, [form, services]);
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("hizmet") ?? params.get("service");
+    if (!requested || ![...specialties, ...services].some((option) => option.value === requested)) return;
+    form.setValue("service", requested);
+    const format = FORMAT_FOR[requested];
+    if (format) form.setValue("format", format);
+  }, [form, specialties, services]);
 
   if (sent) {
     return (
       <SentNotice
-        title="Talebiniz alındı."
-        body="Randevunuz henüz kesinleşmedi. Seçtiğiniz kanaldan size dönüş yapılacak ve uygun zamanı birlikte belirleyeceksiniz."
+        locale={locale}
+        title={t.appointmentSentTitle}
+        body={t.appointmentSentBody}
         onReset={() => setSent(false)}
       />
     );
   }
+
+  const groups = [
+    { label: t.specialtiesGroup, options: specialties },
+    { label: t.servicesGroup, options: services },
+    { label: t.otherGroup, options: [{ value: NOT_SURE_SERVICE, label: NOT_SURE_LABEL[locale] }] },
+  ];
 
   return (
     <form
@@ -102,7 +144,7 @@ export function AppointmentForm({ services }: { services: string[] }) {
       <FieldGroup>
         <TextField
           id="appt-name"
-          label="Ad soyad"
+          label={t.name}
           required
           maxLength={80}
           autoComplete="name"
@@ -112,20 +154,20 @@ export function AppointmentForm({ services }: { services: string[] }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField
             id="appt-phone"
-            label="Telefon"
+            label={t.phone}
             required
             phone
             type="tel"
             inputMode="tel"
             autoComplete="tel"
             maxLength={17}
-            placeholder="0533 000 00 00"
+            placeholder={t.phonePlaceholder}
             error={errors.phone}
             registration={form.register("phone")}
           />
           <TextField
             id="appt-email"
-            label="E-posta"
+            label={t.email}
             required
             type="email"
             inputMode="email"
@@ -133,7 +175,7 @@ export function AppointmentForm({ services }: { services: string[] }) {
             autoCapitalize="none"
             spellCheck={false}
             maxLength={120}
-            placeholder="ornek@eposta.com"
+            placeholder={t.emailPlaceholder}
             error={errors.email}
             registration={form.register("email")}
           />
@@ -144,10 +186,17 @@ export function AppointmentForm({ services }: { services: string[] }) {
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="appt-service">
-                Hizmet
+                {t.service}
                 <RequiredMark />
               </FieldLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  const format = FORMAT_FOR[value];
+                  if (format) form.setValue("format", format);
+                }}
+              >
                 <SelectTrigger
                   id="appt-service"
                   aria-required
@@ -155,14 +204,21 @@ export function AppointmentForm({ services }: { services: string[] }) {
                   aria-invalid={fieldState.invalid}
                   onBlur={field.onBlur}
                 >
-                  <SelectValue placeholder="Bir hizmet seçin" />
+                  <SelectValue placeholder={t.servicePlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  {options.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {option}
-                    </SelectItem>
-                  ))}
+                  {groups.map((group) =>
+                    group.options.length > 0 ? (
+                      <SelectGroup key={group.label}>
+                        <SelectLabel>{group.label}</SelectLabel>
+                        {group.options.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ) : null,
+                  )}
                 </SelectContent>
               </Select>
               <FieldError errors={[fieldState.error]} />
@@ -175,8 +231,8 @@ export function AppointmentForm({ services }: { services: string[] }) {
           render={({ field, fieldState }) => (
             <Choices
               id="appt-format"
-              legend="Görüşme şekli"
-              options={FORMAT_LABELS}
+              legend={t.format}
+              options={FORMAT_OPTIONS[locale]}
               value={field.value}
               onChange={field.onChange}
               error={fieldState.error}
@@ -189,8 +245,8 @@ export function AppointmentForm({ services }: { services: string[] }) {
           render={({ field, fieldState }) => (
             <Choices
               id="appt-channel"
-              legend="Size nasıl dönelim?"
-              options={PREFERRED_CHANNELS}
+              legend={t.channel}
+              options={CHANNEL_OPTIONS[locale]}
               value={field.value}
               onChange={field.onChange}
               error={fieldState.error}
@@ -199,8 +255,8 @@ export function AppointmentForm({ services }: { services: string[] }) {
         />
         <MessageField
           id="appt-message"
-          label="Not (isteğe bağlı)"
-          hint="Size uygun gün ve saat aralıklarını yazabilirsiniz."
+          label={t.note}
+          hint={t.noteHint}
           maxLength={800}
           rows={3}
           error={errors.message}
@@ -220,22 +276,23 @@ export function AppointmentForm({ services }: { services: string[] }) {
               />
               <div className="grid gap-1.5">
                 <FieldLabel htmlFor="appt-consent" className="leading-snug font-normal">
-                  {consentLabel}
+                  <ConsentLabel locale={locale} />
                 </FieldLabel>
                 <FieldError errors={[fieldState.error]} />
               </div>
             </Field>
           )}
         />
-        <Honeypot registration={form.register("website")} />
+        <Honeypot registration={form.register("website")} locale={locale} />
         <FormFooter
+          locale={locale}
           siteKey={turnstileSiteKey}
           onToken={setToken}
           resetKey={resetKey}
           submitting={isSubmitting}
           unavailable={formUnavailable}
         >
-          Randevu talebini gönder
+          {t.sendRequest}
         </FormFooter>
       </FieldGroup>
     </form>

@@ -12,3 +12,12 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+
+# project docs and design notes (kept locally, not published)
+/README.md
+/handoff.md
+/DESIGN.md
+/PRODUCT.md
+/.impeccable/
+/web/README.md
+/web/AGENTS.md

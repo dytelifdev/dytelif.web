@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * WhatsApp action (`data-wa-cta`) or the footer is in view, so it never doubles
  * a visible action.
  */
-export function FloatingWhatsApp({ href }: { href: string }) {
+export function FloatingWhatsApp({ href, label }: { href: string; label: string }) {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(true);
 
@@ -33,7 +33,7 @@ export function FloatingWhatsApp({ href }: { href: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="WhatsApp'tan yazın (yeni sekmede açılır)"
+      aria-label={label}
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
       className={cn(

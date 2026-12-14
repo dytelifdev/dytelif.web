@@ -10,7 +10,7 @@ import { Photo } from "./photo";
 import { Container, Section } from "./section";
 import { ShareButton } from "./share-button";
 
-/** Reading layout shared by blog posts and announcements: byline, cover, prose, share. */
+/** Reading layout for blog posts: byline, cover, prose, share. */
 export function Article({
   title,
   path,

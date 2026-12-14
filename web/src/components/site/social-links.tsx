@@ -7,6 +7,8 @@ import {
   XIcon,
   YouTubeIcon,
 } from "@/components/icons/brand-icons";
+import type { Locale } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
 import type { Contact } from "@/lib/contact";
 import { SOCIAL_LABELS, type SocialNetwork } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -31,23 +33,26 @@ const ICON_SIZE: Record<SocialNetwork, string> = {
 };
 
 /**
- * Social accounts as icons: links once their address is in Studio. `variant` sets the
- * look: bare icons for the top bar, filled circles for the footer and pages.
+ * Social accounts as icon links; only accounts whose address is in Studio are listed.
+ * `variant` sets the look: bare icons for the top bar, filled circles for the footer and pages.
  */
 export function SocialLinks({
   socials,
+  locale,
   variant = "circle",
   className,
 }: {
   socials: Contact["socials"];
+  locale: Locale;
   variant?: "bare" | "circle" | "circle-dark";
   className?: string;
 }) {
+  if (socials.length === 0) return null;
   return (
     <ul className={cn("flex flex-wrap items-center", variant === "bare" ? "gap-0.5" : "gap-2.5", className)}>
       {socials.map(({ network, url }) => {
         const Icon = SOCIAL_ICONS[network];
-        // Same circle, same hover for every mark, linked or not yet linked.
+        // Same circle, same hover for every mark.
         const look = cn(
           "grid size-11 place-items-center rounded-full transition-[background-color,color,translate] duration-200",
           variant === "bare" && "text-white/90 hover:bg-white/15 hover:text-white",
@@ -57,22 +62,15 @@ export function SocialLinks({
         const icon = <Icon className={ICON_SIZE[network]} />;
         return (
           <li key={network}>
-            {url ? (
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${SOCIAL_LABELS[network]} (yeni sekmede açılır)`}
-                className={look}
-              >
-                {icon}
-              </a>
-            ) : (
-              // Account not entered in Studio yet: the mark shows, without a dead link.
-              <span aria-hidden="true" className={look}>
-                {icon}
-              </span>
-            )}
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${SOCIAL_LABELS[network]} (${ui(locale).newTab})`}
+              className={look}
+            >
+              {icon}
+            </a>
           </li>
         );
       })}

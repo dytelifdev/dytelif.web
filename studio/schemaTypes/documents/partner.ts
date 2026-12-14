@@ -29,6 +29,13 @@ export const partner = defineType({
       validation: (rule) => rule.required().max(60),
     }),
     defineField({
+      name: "categoryEn",
+      title: "Alan (English)",
+      description: "İngilizce sitede görünür, ör. Pilates and yoga studio. Boşsa Türkçe alan gösterilir.",
+      type: "string",
+      validation: (rule) => rule.max(60),
+    }),
+    defineField({
       name: "area",
       title: "Semt",
       description: "İsteğe bağlı, ör. Özlüce.",

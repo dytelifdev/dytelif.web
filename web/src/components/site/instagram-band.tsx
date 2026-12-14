@@ -1,59 +1,66 @@
 import Image from "next/image";
 import { InstagramIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
+import type { Locale } from "@/i18n/config";
 import { getContact } from "@/lib/contact";
-import { GALLERY_PHOTOS } from "@/lib/photos";
+import { INSTAGRAM_TILES } from "@/lib/photos";
 import { instagramHandle } from "@/lib/site";
-import { Container, Section } from "./section";
-import { SocialLinks } from "./social-links";
+import { Container, Section, type Tone } from "./section";
 
-const TILES = ["elif2", "elif6", "elif1", "elif8", "elif9", "elif3"].flatMap((id) =>
-  GALLERY_PHOTOS.filter((photo) => photo.id === id),
-);
+const COPY = {
+  tr: {
+    title: "Instagram'da takip edin",
+    lead: "Güncel paylaşımlar, duyurular ve danışmanlık günlerinden kareler",
+    leadEnd: "hesabında.",
+    follow: "Takip edin",
+    open: "Instagram hesabını açın (yeni sekmede)",
+  },
+  en: {
+    title: "Follow on Instagram",
+    lead: "News, announcements and moments from consultation days on",
+    leadEnd: "",
+    follow: "Follow",
+    open: "Open the Instagram account (new tab)",
+  },
+} as const;
 
-/** Social accounts up front: her own photographs as a tile wall that opens Instagram. */
-export async function InstagramBand() {
+/** Her own photographs as a tile wall that opens Instagram. */
+export async function InstagramBand({ locale, tone = "ivory" }: { locale: Locale; tone?: Tone }) {
   const contact = await getContact();
   const handle = instagramHandle(contact.instagramUrl);
-  const others = contact.socials.filter((s) => s.network !== "instagram");
+  const t = COPY[locale];
   return (
-    <Section tone="ivory" aria-labelledby="sosyal-medya" className="py-16 sm:py-20 lg:py-24">
+    <Section tone={tone} aria-labelledby="sosyal-medya" className="py-16 sm:py-20 lg:py-24">
       <Container className="grid items-center gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 id="sosyal-medya" className="text-headline font-bold">
-            Instagram&apos;da takip edin
+            {t.title}
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            Güncel paylaşımlar, duyurular ve danışmanlık günlerinden kareler{" "}
-            <span className="font-semibold text-ink">{handle}</span> hesabında.
+            {t.lead} <span className="font-semibold wrap-anywhere text-ink">{handle}</span>
+            {t.leadEnd ? ` ${t.leadEnd}` : "."}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Button asChild size="lg">
-              <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">
-                <InstagramIcon /> Takip edin
-              </a>
-            </Button>
-            {others.length > 0 ? <SocialLinks socials={others} /> : null}
-          </div>
+          <Button asChild size="lg" className="mt-8">
+            <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">
+              <InstagramIcon /> {t.follow}
+            </a>
+          </Button>
         </div>
         <a
           href={contact.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${handle} Instagram hesabını açın (yeni sekmede)`}
+          aria-label={`${handle}: ${t.open}`}
           className="group/wall grid grid-cols-3 gap-2 rounded-2xl sm:gap-3"
         >
-          {TILES.map((photo) => (
-            <span
-              key={photo.id}
-              className="group relative block aspect-square overflow-hidden rounded-xl bg-brand-soft"
-            >
+          {INSTAGRAM_TILES.map((tile) => (
+            <span key={tile.id} className="group relative block aspect-square overflow-hidden rounded-xl bg-brand-soft">
               <Image
-                src={photo.src}
+                src={tile.src}
                 alt=""
                 sizes="(min-width: 1024px) 15rem, 31vw"
                 className="size-full object-cover transition-transform duration-700 ease-out-expo motion-safe:group-hover:scale-105"
-                style={{ objectPosition: photo.focus ?? "50% 30%" }}
+                style={{ objectPosition: tile.focus ?? "50% 30%" }}
               />
               <span
                 aria-hidden="true"

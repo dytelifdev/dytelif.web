@@ -1,5 +1,22 @@
 import { CogIcon } from "@sanity/icons/Cog";
-import type { StructureResolver } from "sanity/structure";
+import { HeartIcon } from "@sanity/icons/Heart";
+import { ListIcon } from "@sanity/icons/List";
+import type { StructureBuilder, StructureResolver } from "sanity/structure";
+
+/** Specialties or services, in site order. */
+function offeringList(S: StructureBuilder, kind: "specialty" | "service", title: string) {
+  return S.listItem()
+    .title(title)
+    .id(kind)
+    .icon(kind === "specialty" ? HeartIcon : ListIcon)
+    .child(
+      S.documentTypeList("offering")
+        .title(title)
+        .filter('_type == "offering" && kind == $kind')
+        .params({ kind })
+        .defaultOrdering([{ field: "order", direction: "asc" }]),
+    );
+}
 
 export const structure: StructureResolver = (S) =>
   S.list()
@@ -11,12 +28,10 @@ export const structure: StructureResolver = (S) =>
         .icon(CogIcon)
         .child(S.document().schemaType("siteSettings").documentId("siteSettings").title("Site ayarları")),
       S.divider(),
-      S.documentTypeListItem("service").title("Hizmetler"),
+      offeringList(S, "specialty", "Uzmanlık alanları"),
+      offeringList(S, "service", "Hizmetler"),
+      S.divider(),
       S.documentTypeListItem("post").title("Blog yazıları"),
-      S.documentTypeListItem("galleryItem").title("Galeri"),
-      S.documentTypeListItem("announcement").title("Duyurular"),
       S.documentTypeListItem("partner").title("İş birlikleri"),
       S.documentTypeListItem("testimonial").title("Danışan yorumları"),
-      S.divider(),
-      S.documentTypeListItem("product").title("Ürün tanıtımları"),
     ]);

@@ -2,6 +2,9 @@ import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { JsonLd } from "@/components/json-ld";
+import type { Locale } from "@/i18n/config";
+import { pagePath } from "@/i18n/routes";
+import { ui } from "@/i18n/ui";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Container } from "./section";
@@ -9,9 +12,9 @@ import { Container } from "./section";
 export type Crumb = { href: string; label: string };
 
 /** Same band and proportions as PageHero, shown for the instant before a URL-specific page fills in. */
-export function PageHeroSkeleton({ media }: { media?: boolean }) {
+export function PageHeroSkeleton({ media, locale }: { media?: boolean; locale: Locale }) {
   return (
-    <section data-tone="dark" aria-busy="true" aria-label="Yükleniyor" className="bg-brand">
+    <section data-tone="dark" aria-busy="true" aria-label={ui(locale).loading} className="bg-brand">
       <Container
         className={cn(
           "py-12 sm:py-14 lg:py-20",
@@ -36,20 +39,25 @@ export function PageHeroSkeleton({ media }: { media?: boolean }) {
  * and an optional photo on the right. Emits BreadcrumbList structured data.
  */
 export function PageHero({
+  locale,
   title,
   lead,
   crumbs = [],
   children,
   media,
 }: {
+  locale: Locale;
   title: ReactNode;
-  lead?: ReactNode;
-  /** Trail after "Ana sayfa"; the last entry is the current page. */
+  /** One paragraph, or several for a longer introduction. */
+  lead?: ReactNode | string[];
+  /** Trail after the home page; the last entry is the current page. */
   crumbs?: Crumb[];
   children?: ReactNode;
   media?: ReactNode;
 }) {
-  const trail = [{ href: "/", label: "Ana sayfa" }, ...crumbs];
+  const t = ui(locale);
+  const trail = [{ href: pagePath("home", locale), label: t.home }, ...crumbs];
+  const leadClass = "max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl";
   return (
     <section data-tone="dark" className="bg-brand">
       <JsonLd
@@ -71,7 +79,7 @@ export function PageHero({
         )}
       >
         <div>
-          <nav aria-label="Konumunuz">
+          <nav aria-label={t.breadcrumb}>
             <ol className="flex flex-wrap items-center gap-1 text-sm text-white/75">
               {trail.map((crumb, i) => {
                 const last = i === trail.length - 1;
@@ -95,7 +103,17 @@ export function PageHero({
             </ol>
           </nav>
           <h1 className="mt-5 max-w-3xl text-title font-extrabold">{title}</h1>
-          {lead ? <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl">{lead}</p> : null}
+          {Array.isArray(lead) ? (
+            <div className="mt-5 grid gap-4">
+              {lead.map((paragraph) => (
+                <p key={paragraph.slice(0, 32)} className={leadClass}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          ) : lead ? (
+            <p className={cn("mt-5", leadClass)}>{lead}</p>
+          ) : null}
           {children ? <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div> : null}
         </div>
         {media ? <div className="mx-auto w-full max-w-md lg:max-w-none">{media}</div> : null}

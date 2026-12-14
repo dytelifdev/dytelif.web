@@ -41,10 +41,13 @@ export function Turnstile({
   siteKey,
   onToken,
   resetKey,
+  language,
 }: {
   siteKey: string;
   onToken: (token: string) => void;
   resetKey: number;
+  /** The widget's own text follows the page. */
+  language: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
@@ -61,7 +64,7 @@ export function Turnstile({
         if (cancelled || !container.current || !window.turnstile) return;
         widgetId.current = window.turnstile.render(container.current, {
           sitekey: siteKey,
-          language: "tr",
+          language,
           theme: "light",
           // "flexible" needs at least 300px; narrow phones get the compact widget.
           size: container.current.clientWidth >= 300 ? "flexible" : "compact",
@@ -76,7 +79,7 @@ export function Turnstile({
       if (widgetId.current) window.turnstile?.remove(widgetId.current);
       widgetId.current = null;
     };
-  }, [siteKey]);
+  }, [siteKey, language]);
 
   useEffect(() => {
     if (resetKey > 0 && widgetId.current) window.turnstile?.reset(widgetId.current);

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { openGraph } from "./open-graph";
+import { openGraph, ogLocale } from "./open-graph";
 
 const getSettings = vi.hoisted(() => vi.fn());
 vi.mock("@/sanity/fetch", () => ({ getSettings }));
@@ -36,6 +36,12 @@ describe("openGraph", () => {
     getSettings.mockResolvedValue(null);
     const og = await openGraph({ type: "website" });
     expect(og.images).toEqual([expect.objectContaining({ url: "/og.png", width: 1200, height: 630 })]);
+  });
+
+  it("marks English pages with their own locale and the Turkish alternate", async () => {
+    const og = await openGraph({ type: "website", ...ogLocale("en") });
+    expect(og).toMatchObject({ locale: "en_US", alternateLocale: "tr_TR" });
+    expect(og.images).toEqual([expect.objectContaining({ alt: expect.stringContaining("dietitian") })]);
   });
 
   it("leaves title and description to the page's own metadata", async () => {

@@ -173,6 +173,23 @@ describe("POST /api/contact: e-mail", () => {
     expect(mail.replyTo).toBe("ayse@example.com");
   });
 
+  it("names a chosen specialty by its Turkish title", async () => {
+    const POST = await loadRoute();
+    await POST(request({ ...appointment, service: "gebelik-donemi-beslenmesi" }));
+    const mail = send.mock.calls[0][0];
+    expect(mail.text).toContain("Hizmet: Gebelik Dönemi Beslenmesi");
+  });
+
+  it("answers an English visitor in English and marks the e-mail", async () => {
+    const POST = await loadRoute();
+    const res = await POST(request({ ...appointment, service: "online-beslenme-danismanligi", locale: "en" }));
+    expect(res.status).toBe(200);
+    expect((await res.json()).message).toMatch(/^Your message has been sent/);
+    const mail = send.mock.calls[0][0];
+    expect(mail.subject).toBe("[EN] Randevu talebi: Ayşe Yılmaz");
+    expect(mail.text).toContain("Hizmet: Online Danışmanlık");
+  });
+
   it("keeps the subject on one line and escapes HTML", async () => {
     const POST = await loadRoute();
     await POST(

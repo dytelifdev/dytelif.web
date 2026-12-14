@@ -15,6 +15,18 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: ../web/src/sanity/schema.json
+export type Focus = {
+  title?: string;
+  lead?: string;
+  points?: Array<{
+    term?: string;
+    detail?: string;
+    _type: "point";
+    _key: string;
+  }>;
+  note?: string;
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
@@ -33,6 +45,23 @@ export type Seo = {
     crop?: SanityImageCrop;
     _type: "image";
   };
+};
+
+export type OfferingText = {
+  _type: "offeringText";
+  title?: string;
+  summary?: string;
+  intro?: string;
+  audience?: Array<string>;
+  focus?: Focus;
+  faqs?: Array<{
+    question?: string;
+    answer?: string;
+    _type: "faq";
+    _key: string;
+  }>;
+  need?: string;
+  imageAlt?: string;
 };
 
 export type BlockContent = Array<
@@ -66,16 +95,33 @@ export type BlockContent = Array<
     }
 >;
 
-export type Product = {
+export type Testimonial = {
   _id: string;
-  _type: "product";
+  _type: "testimonial";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
-  slug?: Slug;
-  summary?: string;
-  image?: {
+  name?: string;
+  context?: string;
+  quote?: string;
+  contextEn?: string;
+  quoteEn?: string;
+  consent?: boolean;
+  order?: number;
+};
+
+export type Partner = {
+  _id: string;
+  _type: "partner";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  category?: string;
+  categoryEn?: string;
+  area?: string;
+  instagram?: string;
+  logo?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
@@ -84,7 +130,6 @@ export type Product = {
     _type: "image";
   };
   order?: number;
-  seo?: Seo;
 };
 
 export type SanityImageCrop = {
@@ -101,87 +146,6 @@ export type SanityImageHotspot = {
   y?: number;
   height?: number;
   width?: number;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
-
-export type Testimonial = {
-  _id: string;
-  _type: "testimonial";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  context?: string;
-  quote?: string;
-  consent?: boolean;
-  order?: number;
-};
-
-export type Partner = {
-  _id: string;
-  _type: "partner";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  category?: string;
-  area?: string;
-  instagram?: string;
-  logo?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
-  order?: number;
-};
-
-export type Announcement = {
-  _id: string;
-  _type: "announcement";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  slug?: Slug;
-  publishedAt?: string;
-  summary?: string;
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
-  body?: BlockContent;
-  seo?: Seo;
-};
-
-export type GalleryItem = {
-  _id: string;
-  _type: "galleryItem";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
-  caption?: string;
-  category?: string;
-  order?: number;
 };
 
 export type Post = {
@@ -206,27 +170,24 @@ export type Post = {
   seo?: Seo;
 };
 
-export type Service = {
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
+export type Offering = {
   _id: string;
-  _type: "service";
+  _type: "offering";
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title?: string;
-  slug?: Slug;
-  summary?: string;
-  image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
-  body?: BlockContent;
-  order?: number;
+  tr?: OfferingText;
+  en?: OfferingText;
+  kind?: "specialty" | "service";
+  offeringId?: string;
   featured?: boolean;
-  seo?: Seo;
+  order?: number;
 };
 
 export type SiteSettings = {
@@ -236,7 +197,10 @@ export type SiteSettings = {
   _updatedAt: string;
   _rev: string;
   title?: string;
-  description?: string;
+  siteDescription?: {
+    tr?: string;
+    en?: string;
+  };
   ogImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -245,8 +209,14 @@ export type SiteSettings = {
     alt?: string;
     _type: "image";
   };
-  heroHeadline?: string;
-  heroIntro?: string;
+  homeHeadline?: {
+    tr?: string;
+    en?: string;
+  };
+  homeIntro?: {
+    tr?: string;
+    en?: string;
+  };
   heroImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -263,7 +233,10 @@ export type SiteSettings = {
     alt?: string;
     _type: "image";
   };
-  aboutIntro?: BlockContent;
+  aboutIntro?: {
+    tr?: BlockContent;
+    en?: BlockContent;
+  };
   whatsapp?: string;
   phoneDisplay?: string;
   email?: string;
@@ -283,27 +256,62 @@ export type SiteSettings = {
   tiktokUrl?: string;
   youtubeUrl?: string;
   doktorTakvimiUrl?: string;
-  faqs?: Array<{
-    question?: string;
-    answer?: string;
-    _type: "faq";
+  faqs?: {
+    tr?: Array<{
+      question?: string;
+      answer?: string;
+      _type: "faq";
+      _key: string;
+    }>;
+    en?: Array<{
+      question?: string;
+      answer?: string;
+      _type: "faq";
+      _key: string;
+    }>;
+  };
+  privacyNotice?: {
+    tr?: BlockContent;
+    en?: BlockContent;
+  };
+  privacyPolicy?: {
+    tr?: BlockContent;
+    en?: BlockContent;
+  };
+  cookiePolicy?: {
+    tr?: BlockContent;
+    en?: BlockContent;
+  };
+};
+
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType?: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?: "active" | "archiving" | "unarchiving" | "archived" | "published" | "publishing" | "scheduled" | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
     _key: string;
   }>;
-  privacyNotice?: BlockContent;
-  privacyPolicy?: BlockContent;
-  cookiePolicy?: BlockContent;
-  productsStatus?: "comingSoon" | "published";
-  productsTitle?: string;
-  productsIntro?: string;
-  productsImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    alt?: string;
-    _type: "image";
-  };
-  productsSeo?: Seo;
+  userId?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -404,20 +412,21 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | Focus
   | SanityImageAssetReference
   | Seo
+  | OfferingText
   | BlockContent
-  | Product
-  | SanityImageCrop
-  | SanityImageHotspot
-  | Slug
   | Testimonial
   | Partner
-  | Announcement
-  | GalleryItem
+  | SanityImageCrop
+  | SanityImageHotspot
   | Post
-  | Service
+  | Slug
+  | Offering
   | SiteSettings
+  | SanityReleaseMetadata
+  | SystemRelease
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -429,14 +438,14 @@ export type AllSanitySchemaTypes =
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0]{  title,  description,  ogImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  heroHeadline,  heroIntro,  heroImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  aboutImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  aboutIntro,  whatsapp,  phoneDisplay,  email,  location,  instagramUrl,  facebookUrl,  linkedinUrl,  tiktokUrl,  youtubeUrl,  xUrl,  doktorTakvimiUrl,  address { venue, street, postalCode, district, city },  mapsUrl,  privacyNotice,  privacyPolicy,  cookiePolicy,  faqs[]{ _key, question, answer },  productsStatus,  productsTitle,  productsIntro,  productsImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  productsSeo { title, description, image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }} }}
+// Query: *[_id == "siteSettings"][0]{  title,  siteDescription { tr, en },  ogImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  homeHeadline { tr, en },  homeIntro { tr, en },  heroImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  aboutImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  aboutIntro { tr, en },  whatsapp,  phoneDisplay,  email,  location,  instagramUrl,  facebookUrl,  linkedinUrl,  tiktokUrl,  youtubeUrl,  xUrl,  doktorTakvimiUrl,  address { venue, street, postalCode, district, city },  mapsUrl,  privacyNotice { tr, en },  privacyPolicy { tr, en },  cookiePolicy { tr, en },  faqs {    tr[]{ _key, question, answer },    en[]{ _key, question, answer }  }}
 export type SETTINGS_QUERY_RESULT =
   | {
       title: null;
-      description: null;
+      siteDescription: null;
       ogImage: null;
-      heroHeadline: null;
-      heroIntro: null;
+      homeHeadline: null;
+      homeIntro: null;
       heroImage: null;
       aboutImage: null;
       aboutIntro: null;
@@ -457,18 +466,13 @@ export type SETTINGS_QUERY_RESULT =
       privacyPolicy: null;
       cookiePolicy: null;
       faqs: null;
-      productsStatus: null;
-      productsTitle: null;
-      productsIntro: null;
-      productsImage: null;
-      productsSeo: null;
     }
   | {
       title: string | null;
-      description: null;
+      siteDescription: null;
       ogImage: null;
-      heroHeadline: null;
-      heroIntro: null;
+      homeHeadline: null;
+      homeIntro: null;
       heroImage: null;
       aboutImage: null;
       aboutIntro: null;
@@ -489,47 +493,13 @@ export type SETTINGS_QUERY_RESULT =
       privacyPolicy: null;
       cookiePolicy: null;
       faqs: null;
-      productsStatus: null;
-      productsTitle: null;
-      productsIntro: null;
-      productsImage: null;
-      productsSeo: null;
     }
   | {
       title: string | null;
-      description: string | null;
-      ogImage: null;
-      heroHeadline: null;
-      heroIntro: null;
-      heroImage: null;
-      aboutImage: null;
-      aboutIntro: null;
-      whatsapp: null;
-      phoneDisplay: null;
-      email: null;
-      location: null;
-      instagramUrl: null;
-      facebookUrl: null;
-      linkedinUrl: null;
-      tiktokUrl: null;
-      youtubeUrl: null;
-      xUrl: null;
-      doktorTakvimiUrl: null;
-      address: null;
-      mapsUrl: null;
-      privacyNotice: null;
-      privacyPolicy: null;
-      cookiePolicy: null;
-      faqs: null;
-      productsStatus: null;
-      productsTitle: null;
-      productsIntro: null;
-      productsImage: null;
-      productsSeo: null;
-    }
-  | {
-      title: string | null;
-      description: string | null;
+      siteDescription: {
+        tr: string | null;
+        en: string | null;
+      } | null;
       ogImage: {
         alt: string | null;
         crop: SanityImageCrop | null;
@@ -545,8 +515,14 @@ export type SETTINGS_QUERY_RESULT =
           } | null;
         } | null;
       } | null;
-      heroHeadline: string | null;
-      heroIntro: string | null;
+      homeHeadline: {
+        tr: string | null;
+        en: string | null;
+      } | null;
+      homeIntro: {
+        tr: string | null;
+        en: string | null;
+      } | null;
       heroImage: {
         alt: string | null;
         crop: SanityImageCrop | null;
@@ -577,7 +553,10 @@ export type SETTINGS_QUERY_RESULT =
           } | null;
         } | null;
       } | null;
-      aboutIntro: BlockContent | null;
+      aboutIntro: {
+        tr: BlockContent | null;
+        en: BlockContent | null;
+      } | null;
       whatsapp: string | null;
       phoneDisplay: string | null;
       email: string | null;
@@ -597,124 +576,83 @@ export type SETTINGS_QUERY_RESULT =
         city: string | null;
       } | null;
       mapsUrl: string | null;
-      privacyNotice: BlockContent | null;
-      privacyPolicy: BlockContent | null;
-      cookiePolicy: BlockContent | null;
-      faqs: Array<{
-        _key: string;
-        question: string | null;
-        answer: string | null;
-      }> | null;
-      productsStatus: "comingSoon" | "published" | null;
-      productsTitle: string | null;
-      productsIntro: string | null;
-      productsImage: {
-        alt: string | null;
-        crop: SanityImageCrop | null;
-        hotspot: SanityImageHotspot | null;
-        asset: {
-          _id: string;
-          metadata: {
-            lqip: string | null;
-            dimensions: {
-              width: number | null;
-              height: number | null;
-            } | null;
-          } | null;
-        } | null;
+      privacyNotice: {
+        tr: BlockContent | null;
+        en: BlockContent | null;
       } | null;
-      productsSeo: {
-        title: string | null;
-        description: string | null;
-        image: {
-          alt: null;
-          crop: SanityImageCrop | null;
-          hotspot: SanityImageHotspot | null;
-          asset: {
-            _id: string;
-            metadata: {
-              lqip: string | null;
-              dimensions: {
-                width: number | null;
-                height: number | null;
-              } | null;
-            } | null;
-          } | null;
-        } | null;
+      privacyPolicy: {
+        tr: BlockContent | null;
+        en: BlockContent | null;
+      } | null;
+      cookiePolicy: {
+        tr: BlockContent | null;
+        en: BlockContent | null;
+      } | null;
+      faqs: {
+        tr: Array<{
+          _key: string;
+          question: string | null;
+          answer: string | null;
+        }> | null;
+        en: Array<{
+          _key: string;
+          question: string | null;
+          answer: string | null;
+        }> | null;
       } | null;
     }
   | null;
 
 // Source: ../web/src/sanity/queries.ts
-// Variable: SERVICES_QUERY
-// Query: *[_type == "service" && defined(slug.current)]  | order(order asc, title asc) {    _id,    title,    "slug": slug.current,    summary,    featured,    image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }}  }
-export type SERVICES_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  slug: string | null;
-  summary: string | null;
+// Variable: OFFERINGS_QUERY
+// Query: *[_type == "offering" && defined(offeringId)]{  offeringId,  featured,  order,  tr{  title,  summary,  intro,  audience,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt},  en{  title,  summary,  intro,  audience,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt}}
+export type OFFERINGS_QUERY_RESULT = Array<{
+  offeringId: string;
   featured: boolean | null;
-  image: {
-    alt: string | null;
-    crop: SanityImageCrop | null;
-    hotspot: SanityImageHotspot | null;
-    asset: {
-      _id: string;
-      metadata: {
-        lqip: string | null;
-        dimensions: {
-          width: number | null;
-          height: number | null;
-        } | null;
-      } | null;
+  order: number | null;
+  tr: {
+    title: string | null;
+    summary: string | null;
+    intro: string | null;
+    audience: Array<string> | null;
+    focus: {
+      title: string | null;
+      lead: string | null;
+      points: Array<{
+        term: string | null;
+        detail: string | null;
+      }> | null;
+      note: string | null;
     } | null;
+    faqs: Array<{
+      question: string | null;
+      answer: string | null;
+    }> | null;
+    need: string | null;
+    imageAlt: string | null;
+  } | null;
+  en: {
+    title: string | null;
+    summary: string | null;
+    intro: string | null;
+    audience: Array<string> | null;
+    focus: {
+      title: string | null;
+      lead: string | null;
+      points: Array<{
+        term: string | null;
+        detail: string | null;
+      }> | null;
+      note: string | null;
+    } | null;
+    faqs: Array<{
+      question: string | null;
+      answer: string | null;
+    }> | null;
+    need: string | null;
+    imageAlt: string | null;
   } | null;
 }>;
-
-// Source: ../web/src/sanity/queries.ts
-// Variable: SERVICE_QUERY
-// Query: *[_type == "service" && slug.current == $slug][0]{  _id,  title,  "slug": slug.current,  summary,  image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  body,  seo { title, description, image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }} }}
-export type SERVICE_QUERY_RESULT = {
-  _id: string;
-  title: string | null;
-  slug: string | null;
-  summary: string | null;
-  image: {
-    alt: string | null;
-    crop: SanityImageCrop | null;
-    hotspot: SanityImageHotspot | null;
-    asset: {
-      _id: string;
-      metadata: {
-        lqip: string | null;
-        dimensions: {
-          width: number | null;
-          height: number | null;
-        } | null;
-      } | null;
-    } | null;
-  } | null;
-  body: BlockContent | null;
-  seo: {
-    title: string | null;
-    description: string | null;
-    image: {
-      alt: null;
-      crop: SanityImageCrop | null;
-      hotspot: SanityImageHotspot | null;
-      asset: {
-        _id: string;
-        metadata: {
-          lqip: string | null;
-          dimensions: {
-            width: number | null;
-            height: number | null;
-          } | null;
-        } | null;
-      } | null;
-    } | null;
-  } | null;
-} | null;
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: POSTS_QUERY
@@ -722,7 +660,7 @@ export type SERVICE_QUERY_RESULT = {
 export type POSTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   excerpt: string | null;
   publishedAt: string | null;
   coverImage: {
@@ -748,7 +686,7 @@ export type POSTS_QUERY_RESULT = Array<{
 export type POST_QUERY_RESULT = {
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   excerpt: string | null;
   publishedAt: string | null;
   _updatedAt: string;
@@ -790,140 +728,19 @@ export type POST_QUERY_RESULT = {
   related: Array<{
     _id: string;
     title: string | null;
-    slug: string | null;
+    slug: string;
     publishedAt: string | null;
   }>;
 } | null;
 
 // Source: ../web/src/sanity/queries.ts
-// Variable: GALLERY_QUERY
-// Query: *[_type == "galleryItem" && defined(image.asset)]  | order(order asc, _createdAt desc) {    _id,    caption,    category,    image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }}  }
-export type GALLERY_QUERY_RESULT = Array<{
-  _id: string;
-  caption: string | null;
-  category: string | null;
-  image: {
-    alt: string | null;
-    crop: SanityImageCrop | null;
-    hotspot: SanityImageHotspot | null;
-    asset: {
-      _id: string;
-      metadata: {
-        lqip: string | null;
-        dimensions: {
-          width: number | null;
-          height: number | null;
-        } | null;
-      } | null;
-    };
-  };
-}>;
-
-// Source: ../web/src/sanity/queries.ts
-// Variable: ANNOUNCEMENTS_QUERY
-// Query: *[_type == "announcement" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]  | order(publishedAt desc) {    _id,    title,    "slug": slug.current,    summary,    publishedAt,    image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }}  }
-export type ANNOUNCEMENTS_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  slug: string | null;
-  summary: string | null;
-  publishedAt: string | null;
-  image: {
-    alt: string | null;
-    crop: SanityImageCrop | null;
-    hotspot: SanityImageHotspot | null;
-    asset: {
-      _id: string;
-      metadata: {
-        lqip: string | null;
-        dimensions: {
-          width: number | null;
-          height: number | null;
-        } | null;
-      } | null;
-    } | null;
-  } | null;
-}>;
-
-// Source: ../web/src/sanity/queries.ts
-// Variable: ANNOUNCEMENT_QUERY
-// Query: *[_type == "announcement" && slug.current == $slug && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())][0]{  _id,  title,  "slug": slug.current,  summary,  publishedAt,  _updatedAt,  image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  body,  seo { title, description, image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }} }}
-export type ANNOUNCEMENT_QUERY_RESULT = {
-  _id: string;
-  title: string | null;
-  slug: string | null;
-  summary: string | null;
-  publishedAt: string | null;
-  _updatedAt: string;
-  image: {
-    alt: string | null;
-    crop: SanityImageCrop | null;
-    hotspot: SanityImageHotspot | null;
-    asset: {
-      _id: string;
-      metadata: {
-        lqip: string | null;
-        dimensions: {
-          width: number | null;
-          height: number | null;
-        } | null;
-      } | null;
-    } | null;
-  } | null;
-  body: BlockContent | null;
-  seo: {
-    title: string | null;
-    description: string | null;
-    image: {
-      alt: null;
-      crop: SanityImageCrop | null;
-      hotspot: SanityImageHotspot | null;
-      asset: {
-        _id: string;
-        metadata: {
-          lqip: string | null;
-          dimensions: {
-            width: number | null;
-            height: number | null;
-          } | null;
-        } | null;
-      } | null;
-    } | null;
-  } | null;
-} | null;
-
-// Source: ../web/src/sanity/queries.ts
-// Variable: PRODUCTS_QUERY
-// Query: *[_type == "product" && defined(slug.current)]  | order(order asc, title asc) {    _id,    title,    "slug": slug.current,    summary,    image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }}  }
-export type PRODUCTS_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  slug: string | null;
-  summary: string | null;
-  image: {
-    alt: string | null;
-    crop: SanityImageCrop | null;
-    hotspot: SanityImageHotspot | null;
-    asset: {
-      _id: string;
-      metadata: {
-        lqip: string | null;
-        dimensions: {
-          width: number | null;
-          height: number | null;
-        } | null;
-      } | null;
-    } | null;
-  } | null;
-}>;
-
-// Source: ../web/src/sanity/queries.ts
 // Variable: PARTNERS_QUERY
-// Query: *[_type == "partner" && defined(name)]  | order(order asc, name asc) {    _id,    name,    category,    area,    instagram,    logo{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }}  }
+// Query: *[_type == "partner" && defined(name)]  | order(order asc, name asc) {    _id,    name,    category,    categoryEn,    area,    instagram,    logo{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }}  }
 export type PARTNERS_QUERY_RESULT = Array<{
   _id: string;
   name: string;
   category: string | null;
+  categoryEn: string | null;
   area: string | null;
   instagram: string | null;
   logo: {
@@ -945,47 +762,36 @@ export type PARTNERS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SITEMAP_QUERY
-// Query: {  "services": *[_type == "service" && defined(slug.current)]{ "slug": slug.current, _updatedAt },  "posts": *[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]{ "slug": slug.current, _updatedAt },  "announcements": *[_type == "announcement" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]{ "slug": slug.current, _updatedAt }}
+// Query: {  "posts": *[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]{ "slug": slug.current, _updatedAt }}
 export type SITEMAP_QUERY_RESULT = {
-  services: Array<{
-    slug: string | null;
-    _updatedAt: string;
-  }>;
   posts: Array<{
-    slug: string | null;
-    _updatedAt: string;
-  }>;
-  announcements: Array<{
-    slug: string | null;
+    slug: string;
     _updatedAt: string;
   }>;
 };
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: TESTIMONIALS_QUERY
-// Query: *[_type == "testimonial" && consent == true && defined(quote)]  | order(order asc, _createdAt desc) {    _id,    name,    context,    quote  }
+// Query: *[_type == "testimonial" && consent == true && defined(quote)]  | order(order asc, _createdAt desc) {    _id,    name,    context,    contextEn,    quote,    quoteEn  }
 export type TESTIMONIALS_QUERY_RESULT = Array<{
   _id: string;
   name: string | null;
   context: string | null;
+  contextEn: string | null;
   quote: string;
+  quoteEn: string | null;
 }>;
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '*[_id == "siteSettings"][0]{\n  title,\n  description,\n  ogImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  heroHeadline,\n  heroIntro,\n  heroImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  aboutImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  aboutIntro,\n  whatsapp,\n  phoneDisplay,\n  email,\n  location,\n  instagramUrl,\n  facebookUrl,\n  linkedinUrl,\n  tiktokUrl,\n  youtubeUrl,\n  xUrl,\n  doktorTakvimiUrl,\n  address { venue, street, postalCode, district, city },\n  mapsUrl,\n  privacyNotice,\n  privacyPolicy,\n  cookiePolicy,\n  faqs[]{ _key, question, answer },\n  productsStatus,\n  productsTitle,\n  productsIntro,\n  productsImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  productsSeo { title, description, image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} }\n}': SETTINGS_QUERY_RESULT;
-    '*[_type == "service" && defined(slug.current)]\n  | order(order asc, title asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    summary,\n    featured,\n    image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': SERVICES_QUERY_RESULT;
-    '*[_type == "service" && slug.current == $slug][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  body,\n  seo { title, description, image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} }\n}': SERVICE_QUERY_RESULT;
+    '*[_id == "siteSettings"][0]{\n  title,\n  siteDescription { tr, en },\n  ogImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  homeHeadline { tr, en },\n  homeIntro { tr, en },\n  heroImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  aboutImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  aboutIntro { tr, en },\n  whatsapp,\n  phoneDisplay,\n  email,\n  location,\n  instagramUrl,\n  facebookUrl,\n  linkedinUrl,\n  tiktokUrl,\n  youtubeUrl,\n  xUrl,\n  doktorTakvimiUrl,\n  address { venue, street, postalCode, district, city },\n  mapsUrl,\n  privacyNotice { tr, en },\n  privacyPolicy { tr, en },\n  cookiePolicy { tr, en },\n  faqs {\n    tr[]{ _key, question, answer },\n    en[]{ _key, question, answer }\n  }\n}': SETTINGS_QUERY_RESULT;
+    '*[_type == "offering" && defined(offeringId)]{\n  offeringId,\n  featured,\n  order,\n  tr{\n  title,\n  summary,\n  intro,\n  audience,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt\n},\n  en{\n  title,\n  summary,\n  intro,\n  audience,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt\n}\n}': OFFERINGS_QUERY_RESULT;
     '*[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]\n  | order(publishedAt desc) {\n    _id,\n    title,\n    "slug": slug.current,\n    excerpt,\n    publishedAt,\n    coverImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': POSTS_QUERY_RESULT;
     '*[_type == "post" && slug.current == $slug && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  _updatedAt,\n  coverImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  body,\n  seo { title, description, image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} },\n  "related": *[_type == "post" && slug.current != ^.slug.current && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]\n    | order(publishedAt desc)[0...3] {\n      _id,\n      title,\n      "slug": slug.current,\n      publishedAt\n    }\n}': POST_QUERY_RESULT;
-    '*[_type == "galleryItem" && defined(image.asset)]\n  | order(order asc, _createdAt desc) {\n    _id,\n    caption,\n    category,\n    image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': GALLERY_QUERY_RESULT;
-    '*[_type == "announcement" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]\n  | order(publishedAt desc) {\n    _id,\n    title,\n    "slug": slug.current,\n    summary,\n    publishedAt,\n    image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': ANNOUNCEMENTS_QUERY_RESULT;
-    '*[_type == "announcement" && slug.current == $slug && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  publishedAt,\n  _updatedAt,\n  image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  body,\n  seo { title, description, image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} }\n}': ANNOUNCEMENT_QUERY_RESULT;
-    '*[_type == "product" && defined(slug.current)]\n  | order(order asc, title asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    summary,\n    image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': PRODUCTS_QUERY_RESULT;
-    '*[_type == "partner" && defined(name)]\n  | order(order asc, name asc) {\n    _id,\n    name,\n    category,\n    area,\n    instagram,\n    logo{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': PARTNERS_QUERY_RESULT;
-    '{\n  "services": *[_type == "service" && defined(slug.current)]{ "slug": slug.current, _updatedAt },\n  "posts": *[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]{ "slug": slug.current, _updatedAt },\n  "announcements": *[_type == "announcement" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]{ "slug": slug.current, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
-    '*[_type == "testimonial" && consent == true && defined(quote)]\n  | order(order asc, _createdAt desc) {\n    _id,\n    name,\n    context,\n    quote\n  }': TESTIMONIALS_QUERY_RESULT;
+    '*[_type == "partner" && defined(name)]\n  | order(order asc, name asc) {\n    _id,\n    name,\n    category,\n    categoryEn,\n    area,\n    instagram,\n    logo{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': PARTNERS_QUERY_RESULT;
+    '{\n  "posts": *[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]{ "slug": slug.current, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
+    '*[_type == "testimonial" && consent == true && defined(quote)]\n  | order(order asc, _createdAt desc) {\n    _id,\n    name,\n    context,\n    contextEn,\n    quote,\n    quoteEn\n  }': TESTIMONIALS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

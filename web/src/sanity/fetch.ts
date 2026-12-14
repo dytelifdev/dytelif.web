@@ -2,15 +2,10 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { sanity } from "./client";
 import {
-  ANNOUNCEMENT_QUERY,
-  ANNOUNCEMENTS_QUERY,
-  GALLERY_QUERY,
+  OFFERINGS_QUERY,
   PARTNERS_QUERY,
   POST_QUERY,
   POSTS_QUERY,
-  PRODUCTS_QUERY,
-  SERVICE_QUERY,
-  SERVICES_QUERY,
   SETTINGS_QUERY,
   SITEMAP_QUERY,
   TESTIMONIALS_QUERY,
@@ -40,16 +35,11 @@ export async function getSettings() {
   return sanity.fetch(SETTINGS_QUERY, {}, NO_STORE);
 }
 
-export async function getServices() {
+/** Studio's text for the fixed specialties and services (document type "offering"). */
+export async function getOfferingContent() {
   "use cache";
-  cached("service");
-  return sanity.fetch(SERVICES_QUERY, {}, NO_STORE);
-}
-
-export async function getService(slug: string) {
-  "use cache";
-  cached("service");
-  return sanity.fetch(SERVICE_QUERY, { slug }, NO_STORE);
+  cached("offering");
+  return sanity.fetch(OFFERINGS_QUERY, {}, NO_STORE);
 }
 
 export async function getPosts() {
@@ -64,30 +54,6 @@ export async function getPost(slug: string) {
   return sanity.fetch(POST_QUERY, { slug }, NO_STORE);
 }
 
-export async function getGallery() {
-  "use cache";
-  cached("galleryItem");
-  return sanity.fetch(GALLERY_QUERY, {}, NO_STORE);
-}
-
-export async function getAnnouncements() {
-  "use cache";
-  cached("announcement");
-  return sanity.fetch(ANNOUNCEMENTS_QUERY, {}, NO_STORE);
-}
-
-export async function getAnnouncement(slug: string) {
-  "use cache";
-  cached("announcement");
-  return sanity.fetch(ANNOUNCEMENT_QUERY, { slug }, NO_STORE);
-}
-
-export async function getProducts() {
-  "use cache";
-  cached("product");
-  return sanity.fetch(PRODUCTS_QUERY, {}, NO_STORE);
-}
-
 export async function getPartners() {
   "use cache";
   cached("partner");
@@ -96,7 +62,7 @@ export async function getPartners() {
 
 export async function getSitemapEntries() {
   "use cache";
-  cached("service", "post", "announcement");
+  cached("post");
   return sanity.fetch(SITEMAP_QUERY, {}, NO_STORE);
 }
 

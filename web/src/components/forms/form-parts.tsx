@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { Locale } from "@/i18n/config";
+import { pagePath } from "@/i18n/routes";
+import { formCopy } from "./copy";
 import { Turnstile } from "./turnstile";
 
 /** The asterisk after a required field's label; the field itself carries aria-required. */
@@ -125,27 +128,32 @@ export function MessageField({
 }
 
 /** Off-screen field that only bots fill in. */
-export function Honeypot({ registration }: { registration: UseFormRegisterReturn }) {
+export function Honeypot({ registration, locale }: { registration: UseFormRegisterReturn; locale: Locale }) {
   return (
     <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
       <label>
-        Web siteniz
+        {formCopy(locale).honeypot}
         <input type="text" tabIndex={-1} autoComplete="off" {...registration} />
       </label>
     </div>
   );
 }
 
-export const consentLabel = (
-  <>
-    Bilgilerimin yalnızca bu talebe dönüş yapılması için kullanılmasını kabul ediyorum.{" "}
-    <Link href="/kvkk" className="font-semibold text-brand underline underline-offset-2">
-      KVKK Aydınlatma Metni
-    </Link>
-  </>
-);
+export function ConsentLabel({ locale }: { locale: Locale }) {
+  const t = formCopy(locale);
+  // One inline run: the label is a flex box, which would split the text and link into columns.
+  return (
+    <span>
+      {t.consent}{" "}
+      <Link href={pagePath("kvkk", locale)} className="font-semibold text-brand underline underline-offset-2">
+        {t.consentLink}
+      </Link>
+    </span>
+  );
+}
 
 export function FormFooter({
+  locale,
   siteKey,
   onToken,
   resetKey,
@@ -153,6 +161,7 @@ export function FormFooter({
   unavailable,
   children,
 }: {
+  locale: Locale;
   siteKey: string;
   onToken: (token: string) => void;
   resetKey: number;
@@ -160,22 +169,33 @@ export function FormFooter({
   unavailable: boolean;
   children: ReactNode;
 }) {
+  const t = formCopy(locale);
   return (
     <div className="flex flex-col gap-5">
-      {siteKey ? <Turnstile siteKey={siteKey} onToken={onToken} resetKey={resetKey} /> : null}
+      {siteKey ? <Turnstile siteKey={siteKey} onToken={onToken} resetKey={resetKey} language={locale} /> : null}
       {unavailable ? (
         <p role="status" className="rounded-lg bg-sand px-4 py-3 text-sm">
-          Form şu anda yapılandırılıyor. Bu sırada WhatsApp&apos;tan yazabilirsiniz.
+          {t.unavailable}
         </p>
       ) : null}
       <Button type="submit" size="lg" disabled={submitting || unavailable} className="self-start">
-        {submitting ? "Gönderiliyor…" : children}
+        {submitting ? t.sending : children}
       </Button>
     </div>
   );
 }
 
-export function SentNotice({ title, body, onReset }: { title: string; body: string; onReset: () => void }) {
+export function SentNotice({
+  locale,
+  title,
+  body,
+  onReset,
+}: {
+  locale: Locale;
+  title: string;
+  body: string;
+  onReset: () => void;
+}) {
   return (
     <div role="status" className="rounded-2xl bg-brand-soft p-6 sm:p-8">
       <span className="grid size-12 place-items-center rounded-full bg-brand text-white">
@@ -184,7 +204,7 @@ export function SentNotice({ title, body, onReset }: { title: string; body: stri
       <p className="mt-5 text-2xl leading-tight font-bold">{title}</p>
       <p className="mt-3 max-w-md text-ink-soft">{body}</p>
       <Button type="button" variant="outline" className="mt-6" onClick={onReset}>
-        Yeni bir mesaj yazın
+        {formCopy(locale).newMessage}
       </Button>
     </div>
   );

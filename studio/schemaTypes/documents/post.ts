@@ -15,6 +15,7 @@ export const post = defineType({
     defineField({
       name: "title",
       title: "Başlık",
+      description: "Yazılar Türkçe yayımlanır; İngilizce sitenin blog sayfasında “In Turkish” etiketiyle listelenir.",
       type: "string",
       group: "content",
       validation: (rule) => rule.required().max(110),

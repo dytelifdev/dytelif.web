@@ -10,15 +10,16 @@ const IMAGE = /* groq */ `{
 
 const PUBLISHED = /* groq */ `defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())`;
 
+// Two-language fields come back as { tr, en }; the site picks the visitor's language.
 export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
   title,
-  description,
+  siteDescription { tr, en },
   ogImage${IMAGE},
-  heroHeadline,
-  heroIntro,
+  homeHeadline { tr, en },
+  homeIntro { tr, en },
   heroImage${IMAGE},
   aboutImage${IMAGE},
-  aboutIntro,
+  aboutIntro { tr, en },
   whatsapp,
   phoneDisplay,
   email,
@@ -32,35 +33,33 @@ export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
   doktorTakvimiUrl,
   address { venue, street, postalCode, district, city },
   mapsUrl,
-  privacyNotice,
-  privacyPolicy,
-  cookiePolicy,
-  faqs[]{ _key, question, answer },
-  productsStatus,
-  productsTitle,
-  productsIntro,
-  productsImage${IMAGE},
-  productsSeo { title, description, image${IMAGE} }
+  privacyNotice { tr, en },
+  privacyPolicy { tr, en },
+  cookiePolicy { tr, en },
+  faqs {
+    tr[]{ _key, question, answer },
+    en[]{ _key, question, answer }
+  }
 }`);
 
-export const SERVICES_QUERY = defineQuery(`*[_type == "service" && defined(slug.current)]
-  | order(order asc, title asc) {
-    _id,
-    title,
-    "slug": slug.current,
-    summary,
-    featured,
-    image${IMAGE}
-  }`);
-
-export const SERVICE_QUERY = defineQuery(`*[_type == "service" && slug.current == $slug][0]{
-  _id,
+const OFFERING_TEXT = /* groq */ `{
   title,
-  "slug": slug.current,
   summary,
-  image${IMAGE},
-  body,
-  seo { title, description, image${IMAGE} }
+  intro,
+  audience,
+  focus { title, lead, points[]{ term, detail }, note },
+  faqs[]{ question, answer },
+  need,
+  imageAlt
+}`;
+
+/** Text, order and home page selection for the fixed specialties and services. */
+export const OFFERINGS_QUERY = defineQuery(`*[_type == "offering" && defined(offeringId)]{
+  offeringId,
+  featured,
+  order,
+  tr${OFFERING_TEXT},
+  en${OFFERING_TEXT}
 }`);
 
 export const POSTS_QUERY = defineQuery(`*[_type == "post" && ${PUBLISHED}]
@@ -92,59 +91,19 @@ export const POST_QUERY = defineQuery(`*[_type == "post" && slug.current == $slu
     }
 }`);
 
-export const GALLERY_QUERY = defineQuery(`*[_type == "galleryItem" && defined(image.asset)]
-  | order(order asc, _createdAt desc) {
-    _id,
-    caption,
-    category,
-    image${IMAGE}
-  }`);
-
-export const ANNOUNCEMENTS_QUERY = defineQuery(`*[_type == "announcement" && ${PUBLISHED}]
-  | order(publishedAt desc) {
-    _id,
-    title,
-    "slug": slug.current,
-    summary,
-    publishedAt,
-    image${IMAGE}
-  }`);
-
-export const ANNOUNCEMENT_QUERY = defineQuery(`*[_type == "announcement" && slug.current == $slug && ${PUBLISHED}][0]{
-  _id,
-  title,
-  "slug": slug.current,
-  summary,
-  publishedAt,
-  _updatedAt,
-  image${IMAGE},
-  body,
-  seo { title, description, image${IMAGE} }
-}`);
-
-export const PRODUCTS_QUERY = defineQuery(`*[_type == "product" && defined(slug.current)]
-  | order(order asc, title asc) {
-    _id,
-    title,
-    "slug": slug.current,
-    summary,
-    image${IMAGE}
-  }`);
-
 export const PARTNERS_QUERY = defineQuery(`*[_type == "partner" && defined(name)]
   | order(order asc, name asc) {
     _id,
     name,
     category,
+    categoryEn,
     area,
     instagram,
     logo${IMAGE}
   }`);
 
 export const SITEMAP_QUERY = defineQuery(`{
-  "services": *[_type == "service" && defined(slug.current)]{ "slug": slug.current, _updatedAt },
-  "posts": *[_type == "post" && ${PUBLISHED}]{ "slug": slug.current, _updatedAt },
-  "announcements": *[_type == "announcement" && ${PUBLISHED}]{ "slug": slug.current, _updatedAt }
+  "posts": *[_type == "post" && ${PUBLISHED}]{ "slug": slug.current, _updatedAt }
 }`);
 
 export const TESTIMONIALS_QUERY = defineQuery(`*[_type == "testimonial" && consent == true && defined(quote)]
@@ -152,5 +111,7 @@ export const TESTIMONIALS_QUERY = defineQuery(`*[_type == "testimonial" && conse
     _id,
     name,
     context,
-    quote
+    contextEn,
+    quote,
+    quoteEn
   }`);

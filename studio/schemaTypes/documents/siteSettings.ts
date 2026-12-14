@@ -1,6 +1,6 @@
 import { CogIcon } from "@sanity/icons/Cog";
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { imageField } from "../fields";
+import { imageField, localeBlockField, localeStringField, localeTextField } from "../fields";
 
 const WHATSAPP_DIGITS = /^\d{10,15}$/;
 
@@ -12,10 +12,10 @@ export const siteSettings = defineType({
   groups: [
     { name: "home", title: "Ana sayfa", default: true },
     { name: "about", title: "Hakkımda" },
+    { name: "faq", title: "SSS" },
     { name: "contact", title: "İletişim" },
     { name: "social", title: "Sosyal medya" },
     { name: "legal", title: "Yasal metinler" },
-    { name: "products", title: "Ürünler" },
     { name: "seo", title: "SEO" },
   ],
   fields: [
@@ -27,14 +27,12 @@ export const siteSettings = defineType({
       initialValue: "Dyt. Elif Sude Özkan",
       validation: (rule) => rule.required(),
     }),
-    defineField({
-      name: "description",
+    localeTextField({
+      name: "siteDescription",
       title: "Site açıklaması",
-      description: "Arama sonuçlarında ve paylaşımlarda görünür. 120–160 karakter önerilir.",
-      type: "text",
-      rows: 3,
+      description: "Arama sonuçlarında ve paylaşımlarda görünür. Her dilde 120–160 karakter önerilir.",
       group: "seo",
-      validation: (rule) => rule.max(180),
+      max: 220,
     }),
     imageField({
       name: "ogImage",
@@ -43,21 +41,19 @@ export const siteSettings = defineType({
       group: "seo",
     }),
 
-    defineField({
-      name: "heroHeadline",
+    localeStringField({
+      name: "homeHeadline",
       title: "Ana sayfa başlığı",
-      description: "Kısa ve tek cümle. Boş bırakılırsa sitedeki varsayılan başlık kullanılır.",
-      type: "string",
+      description: "Kısa ve tek cümle. Boş bırakılan dilde sitedeki varsayılan başlık kullanılır.",
       group: "home",
-      validation: (rule) => rule.max(90),
+      max: 90,
     }),
-    defineField({
-      name: "heroIntro",
+    localeTextField({
+      name: "homeIntro",
       title: "Ana sayfa giriş metni",
-      type: "text",
-      rows: 3,
+      description: "Başlığın altındaki iki cümlelik metin.",
       group: "home",
-      validation: (rule) => rule.max(280),
+      max: 280,
     }),
     imageField({
       name: "heroImage",
@@ -72,11 +68,10 @@ export const siteSettings = defineType({
       description: "Dikey (3:4) portre önerilir.",
       group: "about",
     }),
-    defineField({
+    localeBlockField({
       name: "aboutIntro",
       title: "Hakkımda giriş metni",
-      description: "Boş bırakılırsa CV'den derlenen varsayılan metin kullanılır.",
-      type: "blockContent",
+      description: "Hakkımda sayfasının girişinde görünen paragraflar. Boş bırakılan dilde sitedeki varsayılan metin kullanılır.",
       group: "about",
     }),
 
@@ -180,95 +175,64 @@ export const siteSettings = defineType({
     defineField({
       name: "faqs",
       title: "Sıkça sorulan sorular",
-      description: "Ana sayfada ve Hizmetler sayfasında görünür. Boş bırakılırsa sitedeki varsayılan sorular kullanılır.",
-      type: "array",
-      group: "home",
-      of: [
-        defineArrayMember({
-          type: "object",
-          name: "faq",
-          title: "Soru",
-          fields: [
-            defineField({
-              name: "question",
+      description:
+        "SSS sayfasında hepsi, ana sayfada ilk üçü görünür. Bir dilin listesi boş bırakılırsa o dilde sitedeki varsayılan sorular gösterilir.",
+      type: "object",
+      group: "faq",
+      fields: (
+        [
+          ["tr", "Türkçe"],
+          ["en", "English"],
+        ] as const
+      ).map(([name, title]) =>
+        defineField({
+          name,
+          title,
+          type: "array",
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "faq",
               title: "Soru",
-              type: "string",
-              validation: (rule) => rule.required().max(140),
-            }),
-            defineField({
-              name: "answer",
-              title: "Cevap",
-              type: "text",
-              rows: 4,
-              validation: (rule) => rule.required().max(600),
+              fields: [
+                defineField({
+                  name: "question",
+                  title: "Soru",
+                  type: "string",
+                  validation: (rule) => rule.required().max(160),
+                }),
+                defineField({
+                  name: "answer",
+                  title: "Cevap",
+                  type: "text",
+                  rows: 4,
+                  validation: (rule) => rule.required().max(700),
+                }),
+              ],
+              preview: { select: { title: "question", subtitle: "answer" } },
             }),
           ],
-          preview: { select: { title: "question", subtitle: "answer" } },
         }),
-      ],
+      ),
     }),
-    defineField({
+    localeBlockField({
       name: "privacyNotice",
       title: "KVKK aydınlatma metni",
       description:
-        "Hukuki danışmanlıkla hazırlanmış metni buraya ekleyin. Boşken /kvkk sayfasında sitenin gerçek veri akışını anlatan taslak metin gösterilir.",
-      type: "blockContent",
+        "/kvkk ve /en/privacy-notice sayfaları. Hukuki danışmanlıkla hazırlanan metin buraya yazılabilir; boş bırakılan dilde sitedeki metin gösterilir.",
       group: "legal",
     }),
-    defineField({
+    localeBlockField({
       name: "privacyPolicy",
       title: "Gizlilik politikası",
-      description: "Boşken /gizlilik-politikasi sayfasında taslak metin gösterilir.",
-      type: "blockContent",
+      description: "/gizlilik-politikasi ve /en/privacy-policy sayfaları.",
       group: "legal",
     }),
-    defineField({
+    localeBlockField({
       name: "cookiePolicy",
       title: "Çerez politikası",
-      description: "Boşken /cerez-politikasi sayfasında taslak metin gösterilir.",
-      type: "blockContent",
+      description: "/cerez-politikasi ve /en/cookie-policy sayfaları.",
       group: "legal",
-    }),
-
-    defineField({
-      name: "productsStatus",
-      title: "Ürünler sayfasının durumu",
-      description:
-        "'Çok yakında' seçiliyken ürün listesi gizlenir. Yayınlanmış ürünleri göstermek için 'Ürünleri göster' seçin.",
-      type: "string",
-      group: "products",
-      initialValue: "comingSoon",
-      options: {
-        layout: "radio",
-        list: [
-          { title: "Çok yakında", value: "comingSoon" },
-          { title: "Ürünleri göster", value: "published" },
-        ],
-      },
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: "productsTitle",
-      title: "Ürünler sayfası başlığı",
-      type: "string",
-      group: "products",
-      validation: (rule) => rule.max(80),
-    }),
-    defineField({
-      name: "productsIntro",
-      title: "Ürünler sayfası metni",
-      type: "text",
-      rows: 3,
-      group: "products",
-      validation: (rule) => rule.max(320),
-    }),
-    imageField({ name: "productsImage", title: "Ürünler sayfası görseli", group: "products" }),
-    defineField({
-      name: "productsSeo",
-      title: "Ürünler sayfası SEO",
-      description: "Boş bırakılırsa sayfa başlığı, metni ve görseli kullanılır.",
-      type: "seo",
-      group: "products",
     }),
   ],
   preview: {

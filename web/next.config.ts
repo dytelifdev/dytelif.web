@@ -7,6 +7,17 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
 ];
 
+/** Specialties that used to live under /hizmetler (old slug, new slug); two slugs changed. */
+const MOVED_SPECIALTIES: [string, string][] = [
+  ["yetiskin-beslenme-danismanligi", "yetiskin-beslenmesi"],
+  ["kilo-yonetimi", "kilo-yonetimi"],
+  ["anne-ve-cocuk-beslenmesi", "anne-ve-cocuk-beslenmesi"],
+  ["gebelik-ve-emzirme-beslenmesi", "gebelik-donemi-beslenmesi"],
+  ["ileri-yas-beslenmesi", "ileri-yas-beslenmesi"],
+  ["hastaliklarda-beslenme", "hastaliklarda-beslenme"],
+  ["diyabette-beslenme", "diyabette-beslenme"],
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -20,6 +31,8 @@ const nextConfig: NextConfig = {
     // the HTML instead of as a render-blocking request. Measured 2026-11-19: turning it
     // off shrinks the HTML but costs mobile LCP about 1.2 s.
     inlineCss: true,
+    // Two root layouts (Turkish at /, English at /en) cannot share a not-found page.
+    globalNotFound: true,
   },
   poweredByHeader: false,
   images: {
@@ -30,6 +43,21 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  async redirects() {
+    return [
+      ...MOVED_SPECIALTIES.map(([from, to]) => ({
+        source: `/hizmetler/${from}`,
+        destination: `/uzmanlik-alanlari/${to}`,
+        permanent: true,
+      })),
+      // Pages removed at the client's request.
+      ...["/urunler", "/galeri", "/duyurular", "/duyurular/:slug"].map((source) => ({
+        source,
+        destination: "/",
+        permanent: true,
+      })),
+    ];
   },
   turbopack: {
     rules: {

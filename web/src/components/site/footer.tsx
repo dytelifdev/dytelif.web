@@ -2,11 +2,14 @@ import { cacheLife } from "next/cache";
 import { MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import Link from "next/link";
 import { Lockup, Monogram } from "@/components/brand/logo";
-import { WhatsAppIcon } from "@/components/icons/brand-icons";
+import { InstagramIcon, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
+import type { Locale } from "@/i18n/config";
+import { pagePath } from "@/i18n/routes";
+import { WHATSAPP_GREETING } from "@/i18n/ui";
 import { getContact, telHref } from "@/lib/contact";
-import { addressLines, LEGAL, NAV, SITE, WHATSAPP_GREETING, whatsappHref } from "@/lib/site";
-import { getAnnouncements, getServices } from "@/sanity/fetch";
+import { legalLinks, NAV_LABELS } from "@/lib/navigation";
+import { addressLines, SITE, whatsappHref } from "@/lib/site";
 import { Container } from "./section";
 import { SocialLinks } from "./social-links";
 
@@ -16,26 +19,73 @@ async function currentYear() {
   return new Date().getFullYear();
 }
 
-const linkClass = "inline-flex min-h-11 items-center gap-2.5 text-white/75 transition-colors hover:text-white";
+const COPY = {
+  tr: {
+    ctaTitle: "İlk adımı birlikte atalım.",
+    ctaText: "Bir mesaj ya da kısa bir telefon yeterli; gerisini birlikte planlayalım.",
+    whatsapp: "WhatsApp'tan yazın",
+    call: "Hemen arayın",
+    instagram: "Instagram'da takip edin",
+    slogan: "Bilinçli beslenme, güçlü vücut!",
+    description: "Sadece zayıflamayı değil, daha güçlü bir “sen”i hedefliyoruz…",
+    follow: "Beni sosyal medyada takip edin",
+    pages: "Sayfalar",
+    corporate: "Kurumsal",
+    contact: "İletişim",
+    home: "Ana sayfa",
+    appointment: "Randevu talebi",
+    rights: "Tüm hakları saklıdır.",
+    role: "Diyetisyen",
+  },
+  en: {
+    ctaTitle: "Let's take the first step together.",
+    ctaText: "A message or a short call is all it takes; we'll plan the rest together.",
+    whatsapp: "Message on WhatsApp",
+    call: "Call now",
+    instagram: "Follow on Instagram",
+    slogan: "Mindful eating, a stronger body!",
+    description: "Not just weight loss: we aim for a stronger you…",
+    follow: "Follow me on social media",
+    pages: "Pages",
+    corporate: "About & legal",
+    contact: "Contact",
+    home: "Home",
+    appointment: "Appointment request",
+    rights: "All rights reserved.",
+    role: "Dietitian",
+  },
+} as const;
+
+// Rows sit close together; the 36px row still clears the 24px minimum target size.
+const linkClass = "inline-flex min-h-9 items-center gap-2.5 text-white/75 transition-colors hover:text-white";
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="mb-3 text-base font-bold text-white">{title}</h2>
+      <h2 className="mb-2 text-base font-bold text-white">{title}</h2>
       <ul>{children}</ul>
     </div>
   );
 }
 
-export async function Footer() {
-  const [contact, announcements, services, year] = await Promise.all([
-    getContact(),
-    getAnnouncements(),
-    getServices(),
-    currentYear(),
-  ]);
-  const pages = NAV.filter((item) => item.href !== "/duyurular" || announcements.length > 0);
-  const wa = whatsappHref(contact.whatsapp, WHATSAPP_GREETING);
+export async function Footer({ locale }: { locale: Locale }) {
+  const [contact, year] = await Promise.all([getContact(), currentYear()]);
+  const t = COPY[locale];
+  const nav = NAV_LABELS[locale];
+  const wa = whatsappHref(contact.whatsapp, WHATSAPP_GREETING[locale]);
+  const pages = [
+    { href: pagePath("home", locale), label: t.home },
+    { href: pagePath("specialties", locale), label: nav.specialties },
+    { href: pagePath("services", locale), label: nav.services },
+    { href: pagePath("blog", locale), label: nav.blog },
+    { href: pagePath("faq", locale), label: nav.faq },
+    { href: pagePath("appointment", locale), label: t.appointment },
+  ];
+  const corporate = [
+    { href: pagePath("about", locale), label: nav.about },
+    ...legalLinks(locale),
+    { href: pagePath("contact", locale), label: nav.contact },
+  ];
 
   return (
     <footer data-tone="dark" className="text-white">
@@ -44,22 +94,26 @@ export async function Footer() {
           two green boxes meeting on a fractional pixel left a light hairline on phones. */}
       <div className="relative z-10 bg-[linear-gradient(to_bottom,var(--color-ivory)_50%,var(--color-deep)_50%)]">
         <Container>
-          <div className="flex flex-col gap-6 rounded-2xl bg-brand px-6 py-8 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-14 lg:py-10">
-            <div>
-              <p className="text-2xl font-bold text-cream sm:text-3xl">İlk adımı birlikte atalım.</p>
-              <p className="mt-2 text-white/80">
-                Bir mesaj ya da kısa bir telefon yeterli; gerisini birlikte planlayalım.
-              </p>
+          <div className="flex flex-col gap-6 rounded-2xl bg-brand px-6 py-8 sm:px-10 lg:px-14 lg:py-10 xl:flex-row xl:items-center xl:justify-between">
+            <div className="xl:min-w-0">
+              <p className="text-2xl font-bold text-cream sm:text-3xl">{t.ctaTitle}</p>
+              <p className="mt-2 text-white/80">{t.ctaText}</p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            {/* Three actions: one row beside the text on wide screens, wrapping below it otherwise. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap xl:shrink-0 xl:flex-nowrap">
               <Button asChild size="lg" variant="cream">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon /> WhatsApp&apos;tan yazın
+                  <WhatsAppIcon /> {t.whatsapp}
                 </a>
               </Button>
               <Button asChild size="lg" variant="outline-light">
                 <a href={telHref(contact.phoneDisplay)}>
-                  <PhoneIcon /> Hemen arayın
+                  <PhoneIcon /> {t.call}
+                </a>
+              </Button>
+              <Button asChild size="lg" variant="outline-light">
+                <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">
+                  <InstagramIcon /> {t.instagram}
                 </a>
               </Button>
             </div>
@@ -71,75 +125,43 @@ export async function Footer() {
         {/* Her ES mark as a faint watermark, bottom right. */}
         <Monogram
           label=""
-          className="pointer-events-none absolute -right-16 -bottom-24 h-[26rem] w-auto text-cream opacity-[0.045] sm:-right-10 lg:h-[34rem]"
+          className="pointer-events-none absolute -right-16 -bottom-24 h-104 w-auto text-cream opacity-[0.045] sm:-right-10 lg:h-136"
         />
         <Container className="relative pt-14 lg:pt-16">
           <div className="flex flex-col gap-8 border-b border-white/12 pb-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
               <Lockup className="h-10 max-w-full text-white sm:h-11" />
-              <p className="mt-6 text-xl font-semibold text-cream sm:text-2xl">Bilimle planlanır, size göre yaşanır.</p>
-              <p className="mt-2 text-white/65">
-                Kişiye özel beslenme danışmanlığı; Nilüfer&apos;de yüz yüze, Türkiye&apos;nin dört bir yanından online.
-              </p>
+              <p className="mt-6 text-xl font-semibold text-cream sm:text-2xl">{t.slogan}</p>
+              <p className="mt-2 text-white/65">{t.description}</p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-              <p className="font-semibold">Beni sosyal medyada takip edin</p>
-              <SocialLinks socials={contact.socials} variant="circle-dark" />
-            </div>
+            {contact.socials.length > 0 ? (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+                <p className="font-semibold">{t.follow}</p>
+                <SocialLinks socials={contact.socials} locale={locale} variant="circle-dark" />
+              </div>
+            ) : null}
           </div>
 
-          <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-            <Column title="Sayfalar">
-              <li>
-                <Link href="/" className={linkClass}>
-                  Ana sayfa
-                </Link>
-              </li>
-              {pages
-                // Hakkımda and İletişim live under "Kurumsal".
-                .filter((item) => item.href !== "/iletisim" && item.href !== "/hakkimda")
-                .map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className={linkClass}>
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-            </Column>
-            <Column title="Hizmetler">
-              {services.map((service) => (
-                <li key={service._id}>
-                  <Link href={`/hizmetler/${service.slug}`} prefetch className={linkClass}>
-                    {service.title}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href="/randevu" className={linkClass}>
-                  Randevu talebi
-                </Link>
-              </li>
-            </Column>
-            <Column title="Kurumsal">
-              <li>
-                <Link href="/hakkimda" className={linkClass}>
-                  Hakkımda
-                </Link>
-              </li>
-              {LEGAL.map((item) => (
+          <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
+            <Column title={t.pages}>
+              {pages.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
                     {item.label}
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/iletisim" className={linkClass}>
-                  İletişim
-                </Link>
-              </li>
             </Column>
-            <Column title="İletişim">
+            <Column title={t.corporate}>
+              {corporate.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={linkClass}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </Column>
+            <Column title={t.contact}>
               <li>
                 <a href={wa} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   <WhatsAppIcon className="size-4 shrink-0" /> WhatsApp
@@ -160,9 +182,9 @@ export async function Footer() {
                   href={contact.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${linkClass} items-start py-2.5`}
+                  className={`${linkClass} items-start py-1.5`}
                 >
-                  <MapPinIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  <MapPinIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
                   <address className="not-italic">
                     {addressLines(contact.address).map((line) => (
                       <span key={line} className="block">
@@ -177,9 +199,11 @@ export async function Footer() {
 
           <div className="flex flex-col gap-2 border-t border-white/12 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
             <p className="tabular">
-              © {year} {SITE.name}. Tüm hakları saklıdır.
+              © {year} {SITE.name}. {t.rights}
             </p>
-            <p>Diyetisyen · {contact.location}</p>
+            <p>
+              {t.role} · {contact.location}
+            </p>
           </div>
         </Container>
       </div>
