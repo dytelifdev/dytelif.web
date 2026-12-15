@@ -64,14 +64,14 @@ const MODES: {
     icon: RulerIcon,
     points: {
       tr: [
-        "Yağ, kas ve vücut suyu oranları ölçülür",
-        "Bel ve kalça gibi çevre ölçümleri alınır",
-        "Takipte aynı koşullarda tekrarlanarak karşılaştırılır",
+        "Yağ, kas, vücut suyu ve bölgesel dağılım ölçülür",
+        "BMI, bazal metabolizma, metabolik yaş ve iç yağlanma raporlanır",
+        "Diyet listesi hazırlanmaz; ayrıntılı ölçüm raporu açıklanır",
       ],
       en: [
-        "Fat, muscle and body water are measured",
-        "Waist, hip and other circumferences are taken",
-        "Repeated under the same conditions at follow-ups to compare",
+        "Fat, muscle, body water and segmental distribution are measured",
+        "BMI, basal metabolism, metabolic age and visceral fat are reported",
+        "No diet plan is prepared; the detailed measurement report is explained",
       ],
     },
   },

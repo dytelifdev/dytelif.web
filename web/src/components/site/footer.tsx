@@ -2,13 +2,14 @@ import { cacheLife } from "next/cache";
 import { MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import Link from "next/link";
 import { Lockup, Monogram } from "@/components/brand/logo";
-import { InstagramIcon, WhatsAppIcon } from "@/components/icons/brand-icons";
+import { InstagramIcon, UhutSancarMark, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { pagePath } from "@/i18n/routes";
 import { WHATSAPP_GREETING } from "@/i18n/ui";
 import { getContact, telHref } from "@/lib/contact";
 import { legalLinks, NAV_LABELS } from "@/lib/navigation";
+import { loadOfferings } from "@/lib/offerings";
 import { addressLines, SITE, whatsappHref } from "@/lib/site";
 import { Container } from "./section";
 import { SocialLinks } from "./social-links";
@@ -36,6 +37,7 @@ const COPY = {
     appointment: "Randevu talebi",
     rights: "Tüm hakları saklıdır.",
     role: "Diyetisyen",
+    technologyPartner: "Teknoloji Partneri",
   },
   en: {
     ctaTitle: "Let's take the first step together.",
@@ -53,6 +55,7 @@ const COPY = {
     appointment: "Appointment request",
     rights: "All rights reserved.",
     role: "Dietitian",
+    technologyPartner: "Technology Partner",
   },
 } as const;
 
@@ -69,7 +72,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 }
 
 export async function Footer({ locale }: { locale: Locale }) {
-  const [contact, year] = await Promise.all([getContact(), currentYear()]);
+  const [contact, year, services] = await Promise.all([getContact(), currentYear(), loadOfferings(locale, "service")]);
   const t = COPY[locale];
   const nav = NAV_LABELS[locale];
   const wa = whatsappHref(contact.whatsapp, WHATSAPP_GREETING[locale]);
@@ -142,12 +145,21 @@ export async function Footer({ locale }: { locale: Locale }) {
             ) : null}
           </div>
 
-          <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-10 py-12 sm:grid-cols-2 xl:grid-cols-4">
             <Column title={t.pages}>
               {pages.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
                     {item.label}
+                  </Link>
+                </li>
+              ))}
+            </Column>
+            <Column title={nav.services}>
+              {services.map((service) => (
+                <li key={service.id}>
+                  <Link href={service.href} className={linkClass}>
+                    {service.title}
                   </Link>
                 </li>
               ))}
@@ -197,13 +209,30 @@ export async function Footer({ locale }: { locale: Locale }) {
             </Column>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-white/12 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-t border-white/12 pt-6 text-sm text-white/60 lg:flex-row lg:items-center lg:justify-between">
             <p className="tabular">
               © {year} {SITE.name}. {t.rights}
             </p>
-            <p>
-              {t.role} · {contact.location}
-            </p>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+              <p>
+                {t.role} · {contact.location}
+              </p>
+              <span aria-hidden="true" className="hidden h-5 w-px bg-white/20 sm:block" />
+              <a
+                href="https://uhutsancar.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-6 items-center gap-2.5 self-start transition-colors hover:text-white"
+              >
+                {t.technologyPartner}
+                <span className="inline-flex items-center gap-1.5 text-white/90 transition-colors group-hover:text-white">
+                  <UhutSancarMark className="h-5.5 w-auto" />
+                  <span className="text-base leading-none font-light tracking-[-0.03em]">
+                    uhut<span className="text-white/60">sancar</span>
+                  </span>
+                </span>
+              </a>
+            </div>
           </div>
         </Container>
       </div>

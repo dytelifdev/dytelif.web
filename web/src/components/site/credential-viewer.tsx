@@ -11,8 +11,9 @@ export type ViewerLabels = { enlarge: string; close: string };
 
 /**
  * A diploma or certificate scan that opens full size in a dialog. The trigger stretches
- * over its card (the card must be `relative`), so the whole card is one target while
- * the title stays a real heading outside the button.
+ * over its card, so the whole card is one target while the title stays a real heading
+ * outside the button. The scan fills its side of the card edge to edge: the card is the
+ * only frame, and it must be `relative overflow-hidden`.
  */
 export function CredentialViewer({
   image,
@@ -21,7 +22,7 @@ export function CredentialViewer({
   description,
   labels,
   sizes,
-  frameClassName,
+  className,
   eager,
 }: {
   image: StaticImageData;
@@ -30,8 +31,8 @@ export function CredentialViewer({
   description: string;
   labels: ViewerLabels;
   sizes: string;
-  /** Sizing of the frame that holds the scan inside the card. */
-  frameClassName?: string;
+  /** Size of the scan in the card; its proportions always come from the file. */
+  className?: string;
   eager?: boolean;
 }) {
   return (
@@ -39,10 +40,11 @@ export function CredentialViewer({
       {/* Not positioned itself, so its ::after covers the nearest positioned card. */}
       <DialogTrigger
         className={cn(
-          "group/scan block w-full overflow-hidden rounded-xl bg-white p-3 ring-1 ring-line outline-none sm:p-4",
-          "after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:ring-2 focus-visible:ring-brand",
-          frameClassName,
+          "group/scan block w-full overflow-hidden outline-none",
+          "after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-brand focus-visible:after:ring-inset",
+          className,
         )}
+        style={{ aspectRatio: image.width / image.height }}
       >
         <span className="relative block size-full">
           {/* The button is named by its label below; the full description is on the enlarged scan. */}
@@ -51,11 +53,11 @@ export function CredentialViewer({
             alt=""
             sizes={sizes}
             loading={eager ? "eager" : undefined}
-            className="mx-auto size-full object-contain transition-transform duration-500 ease-out-expo motion-safe:group-hover/scan:scale-[1.02]"
+            className="size-full object-cover transition-transform duration-500 ease-out-expo motion-safe:group-hover/scan:scale-[1.02]"
           />
           <span
             aria-hidden="true"
-            className="absolute right-0 bottom-0 grid size-10 place-items-center rounded-full bg-deep/80 text-white transition-transform duration-200 ease-out group-hover/scan:scale-105 motion-reduce:transition-none"
+            className="absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-deep/80 text-white transition-opacity duration-200 ease-out group-hover/scan:opacity-100 group-focus-visible/scan:opacity-100 pointer-fine:opacity-0"
           >
             <Maximize2Icon className="size-4" />
           </span>

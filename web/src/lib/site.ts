@@ -63,9 +63,3 @@ export function whatsappHref(number: string, text?: string) {
   const base = `https://wa.me/${number.replace(/\D/g, "")}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
-
-/** Opens a direct message to the Instagram account (Instagram's own ig.me short link). */
-export function instagramDmHref(profileUrl: string) {
-  const match = profileUrl.match(/instagram\.com\/([^/?#]+)/i);
-  return match ? `https://ig.me/m/${match[1]}` : profileUrl;
-}

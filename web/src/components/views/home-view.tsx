@@ -41,7 +41,7 @@ const COPY = {
     aboutText:
       "Her danışanımın hayatı, alışkanlıkları ve hedefi farklı. Bu yüzden hazır listelerle değil; sizi dinleyerek, ölçerek ve sizinle birlikte kurduğumuz bir düzenle çalışıyorum.",
     about: "Hakkımda",
-    specialties: "Uzmanlık alanlarım",
+    specialties: "Uzmanlık Alanlarım",
     specialtiesLead: "Her dönemin ve her ihtiyacın kendine özgü bir beslenme yaklaşımı var.",
     blog: "Blog",
     allPosts: "Tümünü görün",

@@ -1,70 +1,113 @@
 import type { StaticImageData } from "next/image";
-import elif10 from "../../public/photo/elif10.webp";
-import portrait from "../../public/photo/eif11.webp";
-import elif1 from "../../public/photo/elif1.webp";
-import elif2 from "../../public/photo/elif2.webp";
-import elif3 from "../../public/photo/elif3.webp";
-import elif5 from "../../public/photo/elif5.webp";
-import elif6 from "../../public/photo/elif6.webp";
-import elif7 from "../../public/photo/elif7.webp";
-import elif8 from "../../public/photo/elif8.webp";
-import elif9 from "../../public/photo/elif9.webp";
+import consultation from "../../public/photo/danisan-gorusmesi.webp";
+import consultationNotes from "../../public/photo/danisan-notlari.webp";
+import aboutHero from "../../public/photo/elif-hakkimda.webp";
+import heroPortrait from "../../public/photo/elif-hero.webp";
+import profilePortrait from "../../public/photo/elif-profile.webp";
+import clinicPortraitWide from "../../public/photo/klinik-portre-yatay.webp";
+import clinicPortrait from "../../public/photo/klinik-portre.webp";
+import clinicBlackWorking from "../../public/photo/klinik-siyah-calisma.webp";
+import clinicBlackDesk from "../../public/photo/klinik-siyah-masa.webp";
+import onlineConsultation from "../../public/photo/online-danismanlik.webp";
+import planPreparation from "../../public/photo/plan-hazirlama.webp";
+import processConsultation from "../../public/photo/surec-gorusmesi.webp";
+import bodyAnalysisService from "../../public/photo/vucut-analizi-hizmet.webp";
+import bodyAnalysisDevice from "../../public/photo/vucut-analizi.webp";
 import type { Locale, Localized } from "@/i18n/config";
 
-/**
- * The client's own photographs (web/public/photo). Static imports give Next.js
- * the dimensions and blur placeholder at build time. A photo uploaded to the
- * matching Sanity field always takes priority over these.
- */
+/** Client-supplied photographs, converted to WebP for responsive Next.js images. */
 export type LocalPhoto = {
   src: StaticImageData;
   alt: string;
-  /** CSS object-position used when the frame crops the photo */
+  /** CSS object-position used when the frame crops the photo. */
   focus?: string;
+  /** Client photographs retain fine facial and document detail after optimization. */
+  quality?: number;
 };
 
 type PhotoSource = { src: StaticImageData; alt: Localized<string>; focus?: string };
 
 const SOURCES = {
   heroPortrait: {
-    src: portrait,
+    src: heroPortrait,
     alt: {
-      tr: "Diyetisyen Elif Sude Özkan, beyaz önlüğüyle stüdyo portresi",
-      en: "Dietitian Elif Sude Özkan in her white coat, studio portrait",
+      tr: "Diyetisyen Elif Sude Özkan, Bursa'daki danışmanlık alanında",
+      en: "Dietitian Elif Sude Özkan in her consultation space in Bursa",
     },
-    focus: "50% 22%",
+    focus: "50% 50%",
+  },
+  aboutHero: {
+    src: aboutHero,
+    alt: {
+      tr: "Diyetisyen Elif Sude Özkan gülümseyerek kameraya bakarken",
+      en: "Dietitian Elif Sude Özkan smiling at the camera",
+    },
+    focus: "50% 30%",
   },
   aboutPortrait: {
-    src: elif10,
+    src: profilePortrait,
     alt: {
-      tr: "Elif Sude Özkan, beyaz önlüğüyle aydınlık bir çalışma ortamında",
-      en: "Elif Sude Özkan in her white coat in a bright workspace",
+      tr: "Diyetisyen Elif Sude Özkan çalışma masasındaki portresinde",
+      en: "Dietitian Elif Sude Özkan at her consultation desk",
     },
-    focus: "50% 30%",
+    focus: "50% 50%",
   },
   measurement: {
-    src: elif7,
+    src: bodyAnalysisDevice,
     alt: {
-      tr: "Elif Sude Özkan, vücut analiz cihazının yanında",
-      en: "Elif Sude Özkan next to the body composition analyser",
+      tr: "Vücut analizi ve ölçüm hizmetinde kullanılan Tanita Perfecto cihazı",
+      en: "Tanita Perfecto device used for body composition analysis and measurement",
     },
-    focus: "50% 40%",
+    focus: "50% 50%",
   },
-  consult: {
-    src: elif5,
+  measurementService: {
+    src: bodyAnalysisService,
     alt: {
-      tr: "Elif Sude Özkan, beyaz önlüğüyle aydınlık bir danışmanlık ortamında",
-      en: "Elif Sude Özkan in her white coat in a bright consulting room",
+      tr: "Vücut analizi ve ölçüm hizmetinde kullanılan Tanita Perfecto cihazı",
+      en: "Tanita Perfecto device used for body composition analysis and measurement",
     },
-    focus: "50% 30%",
+    focus: "50% 50%",
   },
-  event: {
-    src: elif6,
+  consultation: {
+    src: consultation,
     alt: {
-      tr: "Elif Sude Özkan, bir beslenme etkinliğinde",
-      en: "Elif Sude Özkan at a nutrition event",
+      tr: "Diyetisyen Elif Sude Özkan danışanıyla yüz yüze görüşürken",
+      en: "Dietitian Elif Sude Özkan during an in-person consultation",
     },
-    focus: "50% 30%",
+    // Keeps both people in the frame when the sides are cropped.
+    focus: "90% 50%",
+  },
+  process: {
+    src: processConsultation,
+    alt: {
+      tr: "Diyetisyen Elif Sude Özkan masasında danışanını dinlerken",
+      en: "Dietitian Elif Sude Özkan listening to a client at her desk",
+    },
+    focus: "50% 50%",
+  },
+  consultationNotes: {
+    src: consultationNotes,
+    alt: {
+      tr: "Diyetisyen Elif Sude Özkan danışan görüşmesinde not alırken",
+      en: "Dietitian Elif Sude Özkan taking notes during a consultation",
+    },
+    focus: "50% 50%",
+  },
+  onlineConsultation: {
+    src: onlineConsultation,
+    alt: {
+      tr: "Diyetisyen Elif Sude Özkan açık dizüstü bilgisayarının başında görüşme yaparken",
+      en: "Dietitian Elif Sude Özkan in a session at her open laptop",
+    },
+    focus: "50% 50%",
+  },
+  planPreparation: {
+    src: planPreparation,
+    alt: {
+      tr: "Diyetisyen Elif Sude Özkan kişiye özel plan üzerinde çalışırken",
+      en: "Dietitian Elif Sude Özkan working on a personal nutrition plan",
+    },
+    focus: "50% 50%",
   },
 } satisfies Record<string, PhotoSource>;
 
@@ -73,7 +116,7 @@ export type PhotoKey = keyof typeof SOURCES;
 /** A photo with its alt text in the page's language. */
 export function photo(key: PhotoKey, locale: Locale): LocalPhoto {
   const source: PhotoSource = SOURCES[key];
-  return { src: source.src, alt: source.alt[locale], focus: source.focus };
+  return { src: source.src, alt: source.alt[locale], focus: source.focus, quality: 90 };
 }
 
 /** Turkish versions, for code that only needs the file and its crop. */
@@ -81,12 +124,12 @@ export const PHOTOS = Object.fromEntries(
   (Object.keys(SOURCES) as PhotoKey[]).map((key) => [key, photo(key, "tr")]),
 ) as Record<PhotoKey, LocalPhoto>;
 
-/** The Instagram band's tile wall: moments that do not repeat photos used elsewhere on the home page. */
+/** The Instagram band's tile wall, using only the latest client-supplied photographs. */
 export const INSTAGRAM_TILES: { id: string; src: StaticImageData; focus?: string }[] = [
-  { id: "elif2", src: elif2, focus: "50% 25%" },
-  { id: "elif6", src: elif6, focus: "50% 30%" },
-  { id: "elif1", src: elif1 },
-  { id: "elif8", src: elif8 },
-  { id: "elif9", src: elif9 },
-  { id: "elif3", src: elif3, focus: "50% 45%" },
+  { id: "clinic-black-working", src: clinicBlackWorking, focus: "50% 50%" },
+  { id: "clinic-white", src: aboutHero, focus: "50% 30%" },
+  { id: "clinic-black-desk", src: clinicBlackDesk, focus: "50% 50%" },
+  { id: "clinic-portrait", src: clinicPortrait, focus: "50% 50%" },
+  { id: "plan", src: planPreparation, focus: "50% 45%" },
+  { id: "clinic-portrait-wide", src: clinicPortraitWide, focus: "50% 50%" },
 ];

@@ -201,6 +201,26 @@ export const INCLUDED: Localized<string[]> = {
   ],
 };
 
+/** Outputs shown on the standalone body-analysis report; this service does not include a diet plan. */
+export const BODY_ANALYSIS_REPORT: Localized<string[]> = {
+  tr: [
+    "Ağırlık, ideal kilo aralığı ve beden kitle indeksi (BMI)",
+    "Vücut yağ oranı, yağ kütlesi, yağsız kütle ve kas değerleri",
+    "Toplam vücut suyu ile hücre içi ve hücre dışı sıvı değerleri",
+    "Bazal metabolizma hızı, metabolik yaş, obezite derecesi ve iç yağlanma",
+    "Kol, bacak ve gövde için bölgesel yağ ve kas dağılımı",
+    "Tekrarlanan ölçümlerde ağırlık, yağ, yağsız kütle ve su değişim grafikleri",
+  ],
+  en: [
+    "Weight, ideal-weight range and body mass index (BMI)",
+    "Body-fat percentage, fat mass, lean mass and muscle values",
+    "Total body water plus intracellular and extracellular fluid values",
+    "Basal metabolic rate, metabolic age, degree of obesity and visceral fat",
+    "Segmental fat and muscle distribution for the arms, legs and trunk",
+    "Weight, fat, lean-mass and body-water trend charts across repeat measurements",
+  ],
+};
+
 /** "Nasıl ilerler?" beside the appointment form. */
 export const APPOINTMENT_STEPS: Localized<Term[]> = {
   tr: [

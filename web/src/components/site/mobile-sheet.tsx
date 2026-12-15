@@ -110,7 +110,7 @@ export default function MobileSheet({
   const pathname = usePathname();
   const t = ui(locale);
   const home = pagePath("home", locale);
-  const rows = [{ href: home, label: t.home }, ...items];
+  const rows = items;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

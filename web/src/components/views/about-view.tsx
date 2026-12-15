@@ -81,7 +81,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
   const diploma = getDiploma(locale);
   const certificates = getCertificates(locale);
   const specialties = await loadOfferings(locale, "specialty");
-  const moments = [photo("measurement", locale), photo("consult", locale), photo("event", locale)];
+  const moments = [photo("measurement", locale), photo("consultationNotes", locale), photo("planPreparation", locale)];
 
   const bands: ((tone: Tone) => ReactNode)[] = [
     (tone) => (
@@ -122,7 +122,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
                   prefetch
                   className="group flex h-full items-center gap-4 rounded-2xl border border-line p-3 transition-colors hover:border-brand/40 hover:bg-brand-soft"
                 >
-                  <Photo fallback={item.image} aspect={1} alt="" sizes="4rem" className="size-16 shrink-0 rounded-xl" />
+                  <Photo fallback={item.image} aspect={1} alt="" sizes="8rem" className="size-16 shrink-0 rounded-xl" />
                   <span className="flex-1 leading-snug font-semibold text-ink group-hover:text-brand">
                     {item.title}
                   </span>
@@ -144,7 +144,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
             <p className="mt-2 text-lg leading-relaxed text-ink-soft">{diploma.issuer}</p>
             <p className="tabular mt-3 font-semibold text-brass-ink">{diploma.detail}</p>
           </div>
-          <div className="relative rounded-2xl bg-paper p-3 shadow-card sm:p-4">
+          <div className="relative overflow-hidden rounded-2xl shadow-card">
             <CredentialViewer
               image={diploma.image}
               alt={diploma.alt}
@@ -152,7 +152,6 @@ export async function AboutView({ locale }: { locale: Locale }) {
               description={`${diploma.issuer} · ${diploma.detail}`}
               labels={labels}
               sizes="(min-width: 1024px) 40rem, 92vw"
-              frameClassName="aspect-10/7"
             />
           </div>
         </Container>
@@ -162,11 +161,12 @@ export async function AboutView({ locale }: { locale: Locale }) {
       <Section key="certificates" tone={tone} aria-labelledby="sertifikalar" className="py-16 sm:py-20 lg:py-24">
         <Container>
           <SectionHeader id="sertifikalar" title={t.certificates} lead={t.certificatesLead} />
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          {/* Scans share one height beside their text, so upright and landscape sheets line up. */}
+          <ul className="grid gap-5 lg:grid-cols-2 lg:gap-6">
             {certificates.map((item) => (
               <li
                 key={item.id}
-                className="relative flex flex-col rounded-2xl bg-paper p-3 shadow-card transition-shadow duration-300 hover:shadow-lift sm:p-4"
+                className="relative flex flex-col overflow-hidden rounded-2xl bg-paper shadow-card transition-shadow duration-300 hover:shadow-lift sm:flex-row"
               >
                 <CredentialViewer
                   image={item.image}
@@ -174,10 +174,10 @@ export async function AboutView({ locale }: { locale: Locale }) {
                   title={item.title}
                   description={`${item.issuer} · ${item.detail}`}
                   labels={labels}
-                  sizes="(min-width: 1024px) 18rem, (min-width: 640px) 45vw, 92vw"
-                  frameClassName="aspect-square"
+                  sizes="(min-width: 640px) 22rem, 92vw"
+                  className="sm:h-60 sm:w-auto sm:shrink-0"
                 />
-                <div className="px-1 pt-4 pb-1">
+                <div className="min-w-0 flex-1 p-5 sm:self-center sm:p-6">
                   <h3 className="leading-snug font-bold text-ink">{item.title}</h3>
                   <p className="mt-1.5 text-[0.9375rem] leading-snug text-ink-soft">{item.issuer}</p>
                   <p className="tabular mt-2 text-sm font-semibold text-brass-ink">{item.detail}</p>
@@ -213,6 +213,15 @@ export async function AboutView({ locale }: { locale: Locale }) {
         title={`${t.hello} ${PROFILE.name}`}
         lead={story}
         crumbs={[{ href: pagePath("about", locale), label: t.title }]}
+        media={
+          <Photo
+            fallback={photo("aboutHero", locale)}
+            aspect={4 / 5}
+            eager
+            sizes="(min-width: 1024px) 30rem, (min-width: 640px) 28rem, 92vw"
+            className="bg-white/10"
+          />
+        }
       >
         <Button asChild size="lg" variant="white">
           <Link href={pagePath("appointment", locale)}>{t.book}</Link>

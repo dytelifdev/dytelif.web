@@ -5,7 +5,7 @@ import type { Offering } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 import { cn } from "@/lib/utils";
-import { Photo } from "./photo";
+import { coverSizes, Photo } from "./photo";
 
 /** Spans on the 6-column desktop grid so a row never ends with a lone card. */
 function spans(count: number) {
@@ -98,7 +98,8 @@ export function OfferingCompactGrid({
                 src={item.image.src}
                 alt=""
                 fill
-                sizes="(min-width: 1024px) 25rem, (min-width: 768px) 46vw, 9rem"
+                sizes={coverSizes("(min-width: 1024px) 25rem, (min-width: 768px) 46vw, 15rem", item.image.src, 16 / 10)}
+                quality={item.image.quality}
                 className="object-cover transition-transform duration-700 ease-out-expo motion-safe:group-hover:scale-[1.04]"
                 style={{ objectPosition: item.image.focus }}
               />

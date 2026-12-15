@@ -15,7 +15,7 @@ export type NavItem = {
 const LABELS = {
   tr: {
     about: "Hakkımda",
-    specialties: "Uzmanlık alanlarım",
+    specialties: "Uzmanlık Alanlarım",
     services: "Hizmetler",
     blog: "Blog",
     faq: "SSS",
@@ -42,6 +42,7 @@ export async function mainNav(locale: Locale): Promise<NavItem[]> {
   const children = (kind: "specialty" | "service") =>
     (kind === "specialty" ? specialties : services).map((offering) => ({ href: offering.href, label: offering.title }));
   return [
+    { href: pagePath("home", locale), label: t.home },
     { href: pagePath("about", locale), label: label.about },
     {
       href: pagePath("specialties", locale),
@@ -56,7 +57,6 @@ export async function mainNav(locale: Locale): Promise<NavItem[]> {
       children: children("service"),
     },
     { href: pagePath("blog", locale), label: label.blog },
-    { href: pagePath("faq", locale), label: label.faq },
     { href: pagePath("contact", locale), label: label.contact },
   ];
 }

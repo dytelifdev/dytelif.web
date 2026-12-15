@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { JsonLd } from "@/components/json-ld";
+import { BmiCalculator } from "@/components/site/bmi-calculator";
 import { Faq } from "@/components/site/faq";
 import { OfferingGrid } from "@/components/site/offering-grid";
 import { PageHero, PageHeroSkeleton } from "@/components/site/page-hero";
@@ -13,7 +14,7 @@ import { Process } from "@/components/site/process";
 import { Container, Section } from "@/components/site/section";
 import { TermRows } from "@/components/site/term-rows";
 import { Button } from "@/components/ui/button";
-import { INCLUDED } from "@/content/general";
+import { BODY_ANALYSIS_REPORT, INCLUDED } from "@/content/general";
 import type { Offering } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
 import {
@@ -33,11 +34,12 @@ import { loadOffering, loadOfferings } from "@/lib/offerings";
 import { ogLocale, openGraph } from "@/lib/open-graph";
 import { JOB_TITLE, PROFILE } from "@/lib/profile";
 import { SITE, whatsappHref } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 const COPY = {
   tr: {
     specialty: {
-      title: "Uzmanlık alanlarım",
+      title: "Uzmanlık Alanlarım",
       description:
         "Yetişkin, kilo yönetimi, anne ve çocuk, gebelik, emzirme, ileri yaş, hastalıklar ve diyabette kişiye özel beslenme danışmanlığı; Nilüfer, Bursa'da yüz yüze ve online.",
       lead: "Sizin hikâyeniz, sizin bedeniniz ve tamamen size özel bir yol haritası…",
@@ -62,16 +64,20 @@ const COPY = {
     ask: "Soru sorun",
     forWhom: "Kimler için?",
     included: "Görüşmede neler var?",
+    reportIncluded: "Ölçüm raporunuzda neler var?",
     inPerson: "Yüz yüze",
     online: "Online",
     onlineText: "Türkiye'nin her yerinden görüntülü görüşme",
     asideTitle: "Ön görüşme için",
     asideText: "Talep bırakın ya da sorunuzu WhatsApp'tan sorun.",
+    measurementAsideTitle: "Ölçüm randevusu için",
+    measurementAsideText: "Talebinizi bırakın; uygun gün ve saat için size dönüş yapılsın.",
     faqLead: "Aklınızdaki başka bir soruyu doğrudan sorabilirsiniz.",
     serviceType: "Beslenme danışmanlığı",
+    bodyAnalysisType: "Vücut analizi ve ölçüm",
     country: "Türkiye",
     notFound: "Sayfa bulunamadı",
-    process: "Uzmanlık alanlarım",
+    process: "Uzmanlık Alanlarım",
   },
   en: {
     specialty: {
@@ -100,13 +106,17 @@ const COPY = {
     ask: "Ask a question",
     forWhom: "Who is it for?",
     included: "What does a consultation include?",
+    reportIncluded: "What is included in your measurement report?",
     inPerson: "In person",
     online: "Online",
     onlineText: "Video sessions from anywhere in Türkiye",
     asideTitle: "For a first consultation",
     asideText: "Leave a request, or ask your question on WhatsApp.",
+    measurementAsideTitle: "For a measurement appointment",
+    measurementAsideText: "Leave your request and you will be contacted to arrange a suitable day and time.",
     faqLead: "You can ask any other question directly.",
     serviceType: "Nutrition counselling",
+    bodyAnalysisType: "Body analysis and measurement",
     country: "Türkiye",
     notFound: "Page not found",
     process: "My specialties",
@@ -224,10 +234,10 @@ export async function ServicesView({ locale }: { locale: Locale }) {
   );
 }
 
-function IncludedList({ locale }: { locale: Locale }) {
+function IncludedList({ locale, items = INCLUDED[locale] }: { locale: Locale; items?: readonly string[] }) {
   return (
     <ul className="grid gap-3.5">
-      {INCLUDED[locale].map((item) => (
+      {items.map((item) => (
         <li key={item} className="flex gap-3">
           <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand text-white">
             <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={3} />
@@ -303,6 +313,7 @@ async function OfferingDetail({
   const appointment = appointmentHref(id, locale);
   const wa = whatsappHref(contact.whatsapp, whatsappAbout(locale, offering.title));
   const index = pagePath(offeringIndex(kind), locale);
+  const bodyAnalysis = id === "vucut-analizi-ve-olcum";
 
   return (
     <>
@@ -312,7 +323,7 @@ async function OfferingDetail({
           "@type": "Service",
           name: offering.title,
           description: offering.summary,
-          serviceType: t.serviceType,
+          serviceType: bodyAnalysis ? t.bodyAnalysisType : t.serviceType,
           areaServed: [contact.location, t.country],
           url: `${SITE.url}${offering.href}`,
           provider: { "@type": "Person", name: PROFILE.name, jobTitle: JOB_TITLE[locale], url: SITE.url },
@@ -328,11 +339,12 @@ async function OfferingDetail({
         ]}
         media={
           <Photo
-            fallback={offering.image}
-            aspect={4 / 3}
+            fallback={offering.hero}
+            aspect={offering.hero.aspect}
             eager
             sizes="(min-width: 1024px) 32rem, 92vw"
-            className="bg-white/10"
+            // A tall photo is kept narrower, so the band does not outgrow the first screen.
+            className={cn("bg-white/10", offering.hero.aspect < 1 && "mx-auto max-w-88 lg:mr-0 lg:max-w-96")}
           />
         }
       >
@@ -351,6 +363,8 @@ async function OfferingDetail({
           <div>
             <p className="max-w-2xl text-lg leading-relaxed text-ink">{offering.intro}</p>
 
+            {bodyAnalysis ? <BmiCalculator locale={locale} appointmentHref={appointment} /> : null}
+
             <h2 className="mt-12 text-2xl font-bold sm:text-3xl">{t.forWhom}</h2>
             <ul className="mt-6 grid gap-3.5">
               {offering.audience.map((item) => (
@@ -364,9 +378,9 @@ async function OfferingDetail({
             </ul>
 
             <div className="mt-12 rounded-2xl bg-sand p-6 sm:p-8">
-              <h2 className="text-2xl font-bold">{t.included}</h2>
+              <h2 className="text-2xl font-bold">{bodyAnalysis ? t.reportIncluded : t.included}</h2>
               <div className="mt-6">
-                <IncludedList locale={locale} />
+                <IncludedList locale={locale} items={bodyAnalysis ? BODY_ANALYSIS_REPORT[locale] : undefined} />
               </div>
             </div>
 
@@ -375,8 +389,8 @@ async function OfferingDetail({
 
           <aside className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
             <div data-wa-cta className="rounded-2xl bg-sand p-6 sm:p-7">
-              <p className="text-lg font-bold">{t.asideTitle}</p>
-              <p className="mt-2 text-ink-soft">{t.asideText}</p>
+              <p className="text-lg font-bold">{bodyAnalysis ? t.measurementAsideTitle : t.asideTitle}</p>
+              <p className="mt-2 text-ink-soft">{bodyAnalysis ? t.measurementAsideText : t.asideText}</p>
               <div className="mt-5 grid gap-3">
                 <Button asChild>
                   <Link href={appointment}>{t.book}</Link>
@@ -455,7 +469,7 @@ function OtherOfferings({ label, items }: { label: string; items: Offering[] }) 
               prefetch
               className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-brand-soft"
             >
-              <Photo fallback={item.image} aspect={1} alt="" sizes="3.5rem" className="size-14 shrink-0 rounded-lg" />
+              <Photo fallback={item.thumb} aspect={1} alt="" sizes="7rem" className="size-14 shrink-0 rounded-lg" />
               <span className="flex-1 leading-snug font-semibold text-ink group-hover:text-brand">{item.title}</span>
               <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 text-brand" />
             </Link>

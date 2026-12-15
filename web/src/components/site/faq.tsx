@@ -8,7 +8,7 @@ import { DEFAULT_FAQS, type FaqItem } from "@/content/general";
 import { type Locale, pickLocale } from "@/i18n/config";
 import { ui, WHATSAPP_GREETING } from "@/i18n/ui";
 import { getContact, telHref } from "@/lib/contact";
-import { instagramDmHref, whatsappHref } from "@/lib/site";
+import { whatsappHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { getSettings } from "@/sanity/fetch";
 import { Container, Section, type Tone } from "./section";
@@ -22,7 +22,7 @@ const COPY = {
     ask: "Sorunuzu doğrudan sorun",
     whatsapp: "WhatsApp",
     phone: "Telefon",
-    instagram: "Instagram DM",
+    instagram: "Instagram",
     more: "Tüm soruları görün",
   },
   en: {
@@ -31,7 +31,7 @@ const COPY = {
     ask: "Ask me directly",
     whatsapp: "WhatsApp",
     phone: "Phone",
-    instagram: "Instagram DM",
+    instagram: "Instagram",
     more: "See all questions",
   },
 } as const;
@@ -162,7 +162,7 @@ export async function Faq({
                   <PhoneIcon className="size-6" />
                 </AskButton>
                 <AskButton
-                  href={instagramDmHref(contact.instagramUrl)}
+                  href={contact.instagramUrl}
                   label={t.instagram}
                   newTab={ui(locale).newTab}
                   className="bg-[radial-gradient(circle_at_30%_107%,#fdf497_0%,#fd5949_45%,#d6249f_62%,#285aeb_92%)]"

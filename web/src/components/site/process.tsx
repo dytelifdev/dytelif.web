@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { PROCESS } from "@/content/general";
 import type { Locale } from "@/i18n/config";
 import { pagePath } from "@/i18n/routes";
+import { photo } from "@/lib/photos";
+import { Photo } from "./photo";
 import { Container, Section } from "./section";
 
 const COPY = {
@@ -44,6 +46,12 @@ export function Process({
               <Link href={secondary.href}>{secondary.label}</Link>
             </Button>
           </div>
+          <Photo
+            fallback={photo("process", locale)}
+            aspect={16 / 10}
+            sizes="(min-width: 1024px) 30rem, 92vw"
+            className="mt-8 bg-white/10 ring-1 ring-white/10"
+          />
         </div>
         <ol className="grid gap-4 sm:grid-cols-2 sm:gap-5">
           {PROCESS[locale].map((step, i) => (

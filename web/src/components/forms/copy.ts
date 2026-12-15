@@ -13,7 +13,7 @@ export const FORM_COPY = {
     sending: "Gönderiliyor…",
     service: "Hizmet",
     servicePlaceholder: "Bir hizmet seçin",
-    specialtiesGroup: "Uzmanlık alanları",
+    specialtiesGroup: "Uzmanlık Alanları",
     servicesGroup: "Hizmetler",
     otherGroup: "Diğer",
     format: "Görüşme şekli",

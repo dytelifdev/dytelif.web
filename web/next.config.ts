@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
     // Local photos (public/photo) use the Next.js optimizer; Sanity assets pass
     // their own CDN loader per image (components/cdn-image.tsx).
     formats: ["image/avif", "image/webp"],
-    qualities: [75],
+    qualities: [75, 90],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

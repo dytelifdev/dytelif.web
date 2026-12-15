@@ -11,7 +11,7 @@ import { pagePath } from "@/i18n/routes";
 import { ui, WHATSAPP_GREETING } from "@/i18n/ui";
 import { getContact, telHref } from "@/lib/contact";
 import { pageMetadata } from "@/lib/metadata";
-import { addressLines, instagramDmHref, instagramHandle, whatsappHref } from "@/lib/site";
+import { addressLines, instagramHandle, whatsappHref } from "@/lib/site";
 
 const COPY = {
   tr: {
@@ -25,7 +25,7 @@ const COPY = {
     phoneAction: "Arayın",
     email: "E-posta",
     emailAction: "E-posta gönderin",
-    instagramAction: "DM gönderin",
+    instagramAction: "Profili açın",
     form: "Mesaj gönderin",
     address: "Adres",
     directions: "Yol tarifi alın",
@@ -42,7 +42,7 @@ const COPY = {
     phoneAction: "Call",
     email: "Email",
     emailAction: "Send an email",
-    instagramAction: "Send a DM",
+    instagramAction: "Open profile",
     form: "Send a message",
     address: "Address",
     directions: "Get directions",
@@ -131,7 +131,7 @@ export async function ContactView({ locale }: { locale: Locale }) {
               label="Instagram"
               action={
                 <Button asChild size="sm" variant="outline" className="w-full">
-                  <a href={instagramDmHref(contact.instagramUrl)} target="_blank" rel="noopener noreferrer">
+                  <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">
                     {t.instagramAction}
                     <span className="sr-only"> ({newTab})</span>
                   </a>

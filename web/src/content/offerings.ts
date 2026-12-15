@@ -6,8 +6,10 @@ import gebelik from "../../public/images/hizmet-gebelik.jpg";
 import hastalik from "../../public/images/hizmet-hastalik.jpg";
 import ileriYas from "../../public/images/hizmet-ileri-yas.jpg";
 import kilo from "../../public/images/hizmet-kilo.jpg";
-import online from "../../public/images/hizmet-online.jpg";
 import yetiskin from "../../public/images/hizmet-yetiskin.jpg";
+import onlineThumb from "../../public/photo/online-kucuk.webp";
+import bodyAnalysisThumb from "../../public/photo/vucut-analizi-kucuk.webp";
+import inPersonThumb from "../../public/photo/yuz-yuze-kucuk.webp";
 import type { Locale, Localized } from "@/i18n/config";
 import {
   OFFERING_IDS,
@@ -17,7 +19,7 @@ import {
   type OfferingId,
   type OfferingKind,
 } from "@/i18n/routes";
-import { PHOTOS } from "@/lib/photos";
+import { type LocalPhoto, photo, type PhotoKey, PHOTOS } from "@/lib/photos";
 import type { OFFERINGS_QUERY_RESULT } from "@/sanity/types";
 
 /**
@@ -51,9 +53,14 @@ export type OfferingText = {
 };
 
 type OfferingSource = {
-  image: StaticImageData;
-  /** CSS object-position when a frame crops the photo. */
+  /** One of her own photographs, with its own description, or a stock picture described in the text. */
+  image: PhotoKey | StaticImageData;
+  /** CSS object-position when a frame crops a stock picture. */
   focus?: string;
+  /** A close-up for the small squares in lists, where the whole scene would be unreadable. */
+  thumb?: StaticImageData;
+  /** A taller photograph for the page's own opening band. */
+  hero?: { photo: PhotoKey; aspect: number };
   /** Shown in the home page's six-card selection. */
   featured?: boolean;
   text: Localized<OfferingText>;
@@ -935,9 +942,8 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
     },
   },
   "yuz-yuze-danismanlik": {
-    // Her own consulting photo until the photo with Bilge arrives.
-    image: PHOTOS.consult.src,
-    focus: PHOTOS.consult.focus,
+    image: "consultation",
+    thumb: inPersonThumb,
     text: {
       tr: {
         title: "Yüz Yüze Danışmanlık",
@@ -982,7 +988,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
           },
         ],
         need: "Birebir görüşmek, ölçümlerimi yüz yüze yaptırmak istiyorum",
-        imageAlt: PHOTOS.consult.alt,
+        imageAlt: PHOTOS.consultation.alt,
       },
       en: {
         title: "In-Person Consultation",
@@ -1030,13 +1036,13 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
           },
         ],
         need: "I'd like to meet in person and have my measurements taken",
-        imageAlt: "Elif Sude Özkan in her white coat in a bright consulting room",
+        imageAlt: "Dietitian Elif Sude Özkan during an in-person consultation",
       },
     },
   },
   "online-beslenme-danismanligi": {
-    image: online,
-    focus: "60% 50%",
+    image: "onlineConsultation",
+    thumb: onlineThumb,
     text: {
       tr: {
         title: "Online Danışmanlık",
@@ -1081,7 +1087,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
           },
         ],
         need: "Bursa dışındayım ya da gelmeye vaktim yok",
-        imageAlt: "Dizüstü bilgisayarda görüntülü görüşme yaparken el sallayan bir kadın",
+        imageAlt: PHOTOS.onlineConsultation.alt,
       },
       en: {
         title: "Online Consultation",
@@ -1127,52 +1133,60 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
           },
         ],
         need: "I live outside Bursa or don't have time to come in",
-        imageAlt: "A woman waving during a video call on a laptop",
+        imageAlt: "Dietitian Elif Sude Özkan in a session at her open laptop",
       },
     },
   },
   "vucut-analizi-ve-olcum": {
-    // Her own photograph beside the body composition analyser.
-    image: PHOTOS.measurement.src,
-    focus: PHOTOS.measurement.focus,
+    image: "measurementService",
+    thumb: bodyAnalysisThumb,
+    hero: { photo: "measurement", aspect: 7 / 9 },
     text: {
       tr: {
-        title: "Vücut Analizi & Ölçümü",
+        title: "Vücut Analizi ve Ölçüm",
         summary:
-          "Vücut analizi ve antropometrik ölçümlerle başlangıç noktanızı belirler, ilerlemenizi düzenli olarak izleriz.",
+          "Kliniğe gelerek yalnızca ölçüm hizmeti alabilir; yağ, kas, vücut suyu ve bölgesel dağılımınızı ayrıntılı bir raporla görebilirsiniz.",
         intro:
-          "Tartıdaki sayı tek başına yeterli değildir. Vücut analiziyle yağ, kas ve su oranlarınızı; antropometrik ölçümlerle değişimi görür, planınızı bu verilere göre güncelleriz.",
+          "Bu hizmet beslenme danışmanlığı ya da diyet listesi içermez. Boy, kilo ve çevre ölçümleriniz alınır; vücut analiz cihazının oluşturduğu sonuçlar birlikte incelenir ve ölçüm raporunuz açıklanır.",
         audience: [
-          "Kilo yönetimi sürecindeki danışanlar",
-          "Kas ve yağ dengesini takip etmek isteyenler",
-          "Spor yapan ve gelişimini ölçmek isteyenler",
+          "Vücut kompozisyonunu ve başlangıç noktasını öğrenmek isteyenler",
+          "Kas, yağ ve vücut suyu dengesini takip etmek isteyenler",
+          "Spor sürecindeki değişimi ölçümlerle izlemek isteyenler",
         ],
         focus: {
-          title: "Neler ölçülür?",
-          lead: "Tartının gösterdiği tek sayının ötesinde, bedeninizin bileşimine dair daha net bir tablo.",
+          title: "Raporda hangi çıktılar yer alır?",
+          lead: "Tartıdaki tek sayının ötesinde, vücut kompozisyonunuzu farklı göstergelerle birlikte görürsünüz.",
           points: [
             {
-              term: "Yağ ve kas",
-              detail: "Vücut yağ oranı ve yağsız kütle; kilo değişiminin nereden geldiğini anlamaya yardımcı olur.",
+              term: "Vücut kompozisyonu",
+              detail:
+                "Ağırlık, yağ oranı ve yağ kütlesi, yağsız kütle, kas, iskelet kası, mineral ve vücut suyu değerleri.",
             },
             {
-              term: "Vücut suyu",
-              detail: "Toplam vücut suyu; ölçümün yorumlanmasında ve sıvı dengesinin izlenmesinde kullanılır.",
+              term: "Metabolik göstergeler",
+              detail:
+                "Beden kitle indeksi, bazal metabolizma hızı, metabolik yaş, obezite derecesi ve iç yağlanma değeri.",
             },
             {
-              term: "Çevre ölçümleri",
-              detail: "Bel ve kalça çevresi gibi ölçümler, tartının göstermediği değişimleri görünür kılar.",
+              term: "Bölgesel analiz",
+              detail: "Sağ ve sol kol, sağ ve sol bacak ile gövdedeki yağ oranı, yağ kütlesi ve kas dağılımı.",
             },
             {
-              term: "Karşılaştırma",
-              detail: "Aynı koşullarda tekrarlanan ölçümler, ilerlemeyi tahminle değil verilerle izlemenizi sağlar.",
+              term: "Ölçüm geçmişi",
+              detail:
+                "Tekrarlanan ölçümlerde ağırlık, yağ, yağsız kütle ve vücut suyu değişimini gösteren karşılaştırmalar ve grafikler.",
             },
           ],
-          note: "Ölçümden önceki birkaç saat ağır yemek yememeniz, aynı gün yoğun egzersiz yapmamanız ve ölçümden hemen önce tuvalete gitmeniz önerilir.",
+          note: "Bu hizmette diyet listesi hazırlanmaz. Sonuçlar ölçüm raporu üzerinden açıklanır; beslenme danışmanlığı isterseniz ayrıca görüşme randevusu oluşturabilirsiniz.",
         },
         faqs: [
           {
-            question: "Ölçüme aç karna mı gelmeliyim?",
+            question: "Bu hizmette diyet listesi hazırlanır mı?",
+            answer:
+              "Hayır. Vücut analizi ve ölçüm hizmeti yalnızca ölçüm, raporlama ve sonuçların açıklanmasını kapsar. Kişiye özel beslenme planı için ayrıca danışmanlık randevusu alabilirsiniz.",
+          },
+          {
+            question: "Ölçüme nasıl hazırlanmalıyım?",
             answer:
               "Ağır bir öğünden hemen sonra ölçüm yapılmaması önerilir. Önceki birkaç saat hafif kalmanız ve yoğun egzersizden kaçınmanız sonuçların doğruluğunu artırır.",
           },
@@ -1183,50 +1197,56 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
           },
           {
             question: "Ölçümler ne zaman tekrarlanır?",
-            answer: "Takip görüşmelerinde, mümkünse aynı saatte ve aynı koşullarda tekrarlanır.",
+            answer: "Takip ölçümlerinde, mümkünse aynı saatte ve aynı koşullarda tekrarlanır.",
           },
         ],
-        need: "Önce başlangıç noktamı öğrenmek istiyorum",
+        need: "Vücut kompozisyonumu ayrıntılı bir raporla öğrenmek istiyorum",
         imageAlt: PHOTOS.measurement.alt,
       },
       en: {
-        title: "Body Analysis & Measurement",
+        title: "Body Analysis and Measurement",
         summary:
-          "Body composition analysis and anthropometric measurements set your starting point and let us track your progress regularly.",
+          "Visit the practice for a standalone measurement and receive a detailed report of body fat, muscle, body water and segmental distribution.",
         intro:
-          "The number on the scale isn't enough on its own. Body composition analysis shows your fat, muscle and water levels, anthropometric measurements show the change, and your plan is updated from that data.",
+          "This service does not include nutrition counselling or a diet plan. Your height, weight and circumferences are measured; the body analyser results are then reviewed with you and explained through your measurement report.",
         audience: [
-          "Clients working on weight management",
-          "People who want to track their muscle and fat balance",
-          "People who exercise and want to measure their progress",
+          "People who want to understand their body composition and starting point",
+          "People who want to track their muscle, fat and body-water balance",
+          "People who want to measure changes during an exercise programme",
         ],
         focus: {
-          title: "What is measured?",
-          lead: "Beyond the single number on the scale, a clearer picture of your body composition.",
+          title: "What does the report include?",
+          lead: "Beyond the single number on the scale, it shows your body composition through several indicators.",
           points: [
             {
-              term: "Fat and muscle",
-              detail: "Body fat percentage and lean mass help show where a change in weight comes from.",
-            },
-            {
-              term: "Body water",
-              detail: "Total body water, used when reading the results and monitoring fluid balance.",
-            },
-            {
-              term: "Circumferences",
-              detail: "Measurements such as waist and hip circumference reveal changes the scale doesn't show.",
-            },
-            {
-              term: "Comparison",
+              term: "Body composition",
               detail:
-                "Repeating measurements under the same conditions lets you track progress with data, not guesswork.",
+                "Weight, body-fat percentage and mass, lean mass, muscle, skeletal muscle, minerals and body-water values.",
+            },
+            {
+              term: "Metabolic indicators",
+              detail: "Body mass index, basal metabolic rate, metabolic age, degree of obesity and visceral-fat value.",
+            },
+            {
+              term: "Segmental analysis",
+              detail: "Fat percentage, fat mass and muscle distribution across both arms, both legs and the trunk.",
+            },
+            {
+              term: "Measurement history",
+              detail:
+                "Comparisons and charts showing changes in weight, fat, lean mass and body water across repeat measurements.",
             },
           ],
-          note: "For a few hours before the measurement, avoid heavy meals; skip intense exercise that day and use the toilet just before.",
+          note: "No diet plan is prepared as part of this service. Your results are explained through the measurement report; you can book a separate consultation if you would like nutrition counselling.",
         },
         faqs: [
           {
-            question: "Should I come on an empty stomach?",
+            question: "Is a diet plan prepared as part of this service?",
+            answer:
+              "No. Body analysis and measurement covers the measurements, report and explanation of the results only. You can book a separate consultation for a personal nutrition plan.",
+          },
+          {
+            question: "How should I prepare for the measurement?",
             answer:
               "It's best not to be measured straight after a heavy meal. Keeping things light for a few hours beforehand and avoiding intense exercise makes the results more accurate.",
           },
@@ -1237,11 +1257,11 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
           },
           {
             question: "When are measurements repeated?",
-            answer: "At follow-up sessions, ideally at the same time of day and under the same conditions.",
+            answer: "At follow-up measurements, ideally at the same time of day and under the same conditions.",
           },
         ],
-        need: "I'd like to know my starting point first",
-        imageAlt: "Elif Sude Özkan next to the body composition analyser",
+        need: "I'd like to understand my body composition through a detailed report",
+        imageAlt: "Tanita Perfecto device used for body composition analysis and measurement",
       },
     },
   },
@@ -1252,7 +1272,9 @@ export type Offering = OfferingText & {
   kind: OfferingKind;
   slug: string;
   href: string;
-  image: { src: StaticImageData; alt: string; focus?: string };
+  image: LocalPhoto;
+  thumb: LocalPhoto;
+  hero: LocalPhoto & { aspect: number };
   featured: boolean;
 };
 
@@ -1298,13 +1320,21 @@ export function getOffering(id: OfferingId, locale: Locale, content?: OfferingCo
   const source = SOURCES[id];
   const studio = studioEntry(id, content);
   const text = mergeText(source.text[locale], studio?.[locale]);
+  const image: LocalPhoto =
+    typeof source.image === "string"
+      ? photo(source.image, locale)
+      : { src: source.image, alt: text.imageAlt, focus: source.focus };
   return {
     ...text,
     id,
     kind: OFFERING_ROUTES[id].kind,
     slug: offeringSlug(id, locale),
     href: offeringPath(id, locale),
-    image: { src: source.image, alt: text.imageAlt, focus: source.focus },
+    image,
+    thumb: source.thumb ? { src: source.thumb, alt: image.alt, quality: 90 } : image,
+    hero: source.hero
+      ? { ...photo(source.hero.photo, locale), aspect: source.hero.aspect }
+      : { ...image, aspect: 4 / 3 },
     featured: typeof studio?.featured === "boolean" ? studio.featured : (source.featured ?? false),
   };
 }

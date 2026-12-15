@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { getContact } from "@/lib/contact";
 import { INSTAGRAM_TILES } from "@/lib/photos";
 import { instagramHandle } from "@/lib/site";
+import { coverSizes } from "./photo";
 import { Container, Section, type Tone } from "./section";
 
 const COPY = {
@@ -58,7 +59,8 @@ export async function InstagramBand({ locale, tone = "ivory" }: { locale: Locale
               <Image
                 src={tile.src}
                 alt=""
-                sizes="(min-width: 1024px) 15rem, 31vw"
+                sizes={coverSizes("(min-width: 1024px) 15rem, 31vw", tile.src, 1)}
+                quality={90}
                 className="size-full object-cover transition-transform duration-700 ease-out-expo motion-safe:group-hover:scale-105"
                 style={{ objectPosition: tile.focus ?? "50% 30%" }}
               />
