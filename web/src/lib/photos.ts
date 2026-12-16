@@ -52,6 +52,14 @@ const SOURCES = {
     },
     focus: "50% 50%",
   },
+  clinicDesk: {
+    src: clinicBlackDesk,
+    alt: {
+      tr: "Diyetisyen Elif Sude Özkan siyah elbisesiyle masasında kameraya bakarken",
+      en: "Dietitian Elif Sude Özkan in a black dress at her desk, looking at the camera",
+    },
+    focus: "70% 50%",
+  },
   measurement: {
     src: bodyAnalysisDevice,
     alt: {

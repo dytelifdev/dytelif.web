@@ -64,6 +64,8 @@ export function Turnstile({
         if (cancelled || !container.current || !window.turnstile) return;
         widgetId.current = window.turnstile.render(container.current, {
           sitekey: siteKey,
+          // Checked again on the server (app/api/contact/route.ts).
+          action: "contact",
           language,
           theme: "light",
           // "flexible" needs at least 300px; narrow phones get the compact widget.

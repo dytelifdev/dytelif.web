@@ -1,7 +1,11 @@
 import { isValidSignature, SIGNATURE_HEADER_NAME } from "@sanity/webhook";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
+import { readBody } from "@/lib/read-body";
 import { CONTENT_TAGS } from "@/sanity/tags";
+
+/** The projected payload is under 1 KB; the limit leaves room for a whole document. */
+const MAX_BODY_BYTES = 100_000;
 
 /**
  * Sanity GROQ-powered webhook (create, update, delete) → on-demand revalidation.
@@ -20,7 +24,8 @@ export async function POST(request: Request) {
   if (!secret) return Response.json({ message: "Webhook yapılandırılmamış." }, { status: 500 });
 
   const signature = request.headers.get(SIGNATURE_HEADER_NAME);
-  const body = await request.text();
+  const body = await readBody(request, MAX_BODY_BYTES);
+  if (body === null) return Response.json({ message: "Gövde çok büyük." }, { status: 413 });
   if (!signature || !(await isValidSignature(body, signature, secret))) {
     return Response.json({ message: "Geçersiz imza." }, { status: 401 });
   }

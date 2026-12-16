@@ -9,9 +9,13 @@ import {
   PREFERRED_CHANNELS,
   type Inquiry,
 } from "@/lib/inquiry";
+import { readBody } from "@/lib/read-body";
 
 const MAX_BODY_BYTES = 12_000;
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+/** A token counts only when it was made on this site, by this site's forms (components/forms/turnstile.tsx). */
+const TURNSTILE_HOSTNAMES = ["dytelifsudeozkan.com", "www.dytelifsudeozkan.com"];
+const TURNSTILE_ACTION = "contact";
 const isProduction = process.env.NODE_ENV === "production";
 
 /** Answers in the language of the page the form was sent from. */
@@ -78,8 +82,11 @@ async function verifyTurnstile(token: string, ip: string | null) {
   if (ip) form.append("remoteip", ip);
   try {
     const res = await fetch(SITEVERIFY_URL, { method: "POST", body: form, signal: AbortSignal.timeout(8000) });
-    const data = (await res.json()) as { success?: boolean };
-    return data.success ? "ok" : "failed";
+    const data = (await res.json()) as { success?: boolean; hostname?: string; action?: string };
+    if (!data.success || !TURNSTILE_HOSTNAMES.includes(data.hostname ?? "") || data.action !== TURNSTILE_ACTION) {
+      return "failed";
+    }
+    return "ok";
   } catch {
     return "error";
   }
@@ -134,13 +141,10 @@ function composeEmail(data: Inquiry, locale: Locale) {
 
 export async function POST(request: Request) {
   // Before the body is read the language is unknown; Turkish is the site's own.
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > MAX_BODY_BYTES) return reply(413, REPLIES.tr.tooLong);
-
   let body: Record<string, unknown>;
   try {
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) return reply(413, REPLIES.tr.tooLong);
+    const raw = await readBody(request, MAX_BODY_BYTES);
+    if (raw === null) return reply(413, REPLIES.tr.tooLong);
     body = JSON.parse(raw);
   } catch {
     return reply(400, REPLIES.tr.unreadable);

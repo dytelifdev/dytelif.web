@@ -81,7 +81,7 @@ export async function AboutView({ locale }: { locale: Locale }) {
   const diploma = getDiploma(locale);
   const certificates = getCertificates(locale);
   const specialties = await loadOfferings(locale, "specialty");
-  const moments = [photo("measurement", locale), photo("consultationNotes", locale), photo("planPreparation", locale)];
+  const moments = [photo("consultationNotes", locale), photo("clinicDesk", locale), photo("planPreparation", locale)];
 
   const bands: ((tone: Tone) => ReactNode)[] = [
     (tone) => (

@@ -5,9 +5,7 @@ export const FORM_COPY = {
   tr: {
     name: "Ad soyad",
     email: "E-posta",
-    emailPlaceholder: "ornek@eposta.com",
     phone: "Telefon",
-    phonePlaceholder: "0533 000 00 00",
     message: "Mesajınız",
     sendMessage: "Mesajı gönder",
     sending: "Gönderiliyor…",
@@ -39,9 +37,7 @@ export const FORM_COPY = {
   en: {
     name: "Full name",
     email: "Email",
-    emailPlaceholder: "name@example.com",
     phone: "Phone",
-    phonePlaceholder: "+90 533 000 00 00",
     message: "Your message",
     sendMessage: "Send message",
     sending: "Sending…",

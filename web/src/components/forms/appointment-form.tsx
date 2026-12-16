@@ -161,7 +161,6 @@ export function AppointmentForm({
             inputMode="tel"
             autoComplete="tel"
             maxLength={17}
-            placeholder={t.phonePlaceholder}
             error={errors.phone}
             registration={form.register("phone")}
           />
@@ -175,7 +174,6 @@ export function AppointmentForm({
             autoCapitalize="none"
             spellCheck={false}
             maxLength={120}
-            placeholder={t.emailPlaceholder}
             error={errors.email}
             registration={form.register("email")}
           />

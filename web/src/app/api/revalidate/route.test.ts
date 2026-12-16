@@ -30,6 +30,12 @@ describe("POST /api/revalidate", () => {
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
+  it("rejects a body over the size limit with 413", async () => {
+    const res = await POST(await signed(JSON.stringify({ _type: "post", slug: "a".repeat(100_001) })));
+    expect(res.status).toBe(413);
+    expect(revalidateTag).not.toHaveBeenCalled();
+  });
+
   it("rejects a request without a signature with 401", async () => {
     const res = await POST(
       new Request("http://localhost/api/revalidate", { method: "POST", body: JSON.stringify({ _type: "post" }) }),

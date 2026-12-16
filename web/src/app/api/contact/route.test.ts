@@ -63,7 +63,7 @@ beforeEach(() => {
   send.mockReset();
   send.mockResolvedValue({ data: { id: "email_1" }, error: null });
   siteverify.mockReset();
-  siteverify.mockResolvedValue(Response.json({ success: true }));
+  siteverify.mockResolvedValue(Response.json({ success: true, hostname: "dytelifsudeozkan.com", action: "contact" }));
   vi.stubGlobal("fetch", siteverify);
 });
 
@@ -134,6 +134,25 @@ describe("POST /api/contact: Turnstile", () => {
     const POST = await loadRoute();
     expect((await POST(request(contact))).status).toBe(403);
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["another site", { hostname: "evil.example", action: "contact" }],
+    ["another form", { hostname: "dytelifsudeozkan.com", action: "login" }],
+    ["an unnamed source", {}],
+  ])("rejects a valid token made for %s with 403", async (_, source) => {
+    siteverify.mockResolvedValue(Response.json({ success: true, ...source }));
+    const POST = await loadRoute();
+    expect((await POST(request(contact))).status).toBe(403);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("accepts a token made on the www address", async () => {
+    siteverify.mockResolvedValue(
+      Response.json({ success: true, hostname: "www.dytelifsudeozkan.com", action: "contact" }),
+    );
+    const POST = await loadRoute();
+    expect((await POST(request(contact))).status).toBe(200);
   });
 
   it("returns 502 when Cloudflare cannot be reached", async () => {
