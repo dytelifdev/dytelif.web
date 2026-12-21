@@ -326,7 +326,10 @@ async function OfferingDetail({
   const t = COPY[locale];
   const all = await loadOfferings(locale, kind);
   const offering = all.find((o) => o.id === id) ?? (await loadOffering(id, locale));
-  const others = all.filter((o) => o.id !== id);
+  // The aside lists a few neighbours, the ones after this page and round to the start, so it
+  // stays beside the text instead of running far below it; the index link covers the rest.
+  const at = all.findIndex((o) => o.id === id);
+  const others = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].filter((o) => o.id !== id);
   const contact = await getContact();
   const appointment = appointmentHref(id, locale);
   const wa = whatsappHref(contact.whatsapp, whatsappAbout(locale, offering.title));
@@ -430,7 +433,11 @@ async function OfferingDetail({
                 </Button>
               </div>
             </div>
-            <OtherOfferings label={t[kind].others} items={others} />
+            <OtherOfferings
+              label={t[kind].others}
+              items={others}
+              all={{ href: index, label: kind === "specialty" ? ui(locale).allSpecialties : ui(locale).allServices }}
+            />
           </aside>
         </Container>
       </Section>
@@ -488,13 +495,24 @@ function Formats({ locale, contact }: { locale: Locale; contact: Awaited<ReturnT
   );
 }
 
-function OtherOfferings({ label, items }: { label: string; items: Offering[] }) {
+/** How many other pages the aside lists before it hands over to the index page. */
+const OTHERS_SHOWN = 4;
+
+function OtherOfferings({
+  label,
+  items,
+  all,
+}: {
+  label: string;
+  items: Offering[];
+  all: { href: string; label: string };
+}) {
   if (items.length === 0) return null;
   return (
     <nav aria-label={label} className="rounded-2xl border border-line p-5 sm:p-6">
       <h2 className="font-bold">{label}</h2>
       <ul className="mt-3 grid gap-1">
-        {items.map((item) => (
+        {items.slice(0, OTHERS_SHOWN).map((item) => (
           <li key={item.id}>
             <Link
               href={item.href}
@@ -508,6 +526,13 @@ function OtherOfferings({ label, items }: { label: string; items: Offering[] }) 
           </li>
         ))}
       </ul>
+      {items.length > OTHERS_SHOWN ? (
+        <Button asChild variant="link" className="mt-2 min-h-11 px-2">
+          <Link href={all.href}>
+            {all.label} <ArrowRightIcon />
+          </Link>
+        </Button>
+      ) : null}
     </nav>
   );
 }

@@ -93,9 +93,10 @@ export async function Footer({ locale }: { locale: Locale }) {
   return (
     <footer data-tone="dark" className="text-white">
       {/* The contact box sits across the seam between the page and the night-green footer. One
-          gradient paints both halves, and the green below starts a pixel higher underneath it:
-          two green boxes meeting on a fractional pixel left a light hairline on phones. */}
-      <div className="relative z-10 bg-[linear-gradient(to_bottom,var(--color-ivory)_50%,var(--color-deep)_50%)]">
+          gradient paints both halves, and the green below starts a pixel higher underneath it.
+          The gradient must not repeat: iOS Safari draws it a device pixel short, and a repeat
+          put the next tile's ivory top in that row, a light hairline across the phone footer. */}
+      <div className="relative z-10 bg-deep bg-[linear-gradient(to_bottom,var(--color-ivory)_50%,var(--color-deep)_50%)] bg-no-repeat">
         <Container>
           <div className="flex flex-col gap-6 rounded-2xl bg-brand px-6 py-8 sm:px-10 lg:px-14 lg:py-10 xl:flex-row xl:items-center xl:justify-between">
             <div className="xl:min-w-0">
