@@ -10,7 +10,7 @@ export const SITE = {
   phoneDisplay: "+90 533 016 72 78",
   email: "info.elifsudeozkan@gmail.com",
   location: "Nilüfer, Bursa",
-  instagramUrl: "https://www.instagram.com/bursadiyetisyenelifsudeozkan/",
+  instagramUrl: "https://www.instagram.com/dyt.elifsudeozkan/",
   address: {
     venue: "Mossa Rooms Özlüce",
     street: "Ertuğrul, 161. (270) Sk. No: 5C",

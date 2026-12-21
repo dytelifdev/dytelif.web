@@ -1,5 +1,7 @@
 import { ArrowUpRightIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import Image from "next/image";
 import type { ReactNode } from "react";
+import practiceMap from "../../../public/photo/konum-haritasi.webp";
 import { ContactForm } from "@/components/forms/contact-form";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { PageHero } from "@/components/site/page-hero";
@@ -11,7 +13,7 @@ import { pagePath } from "@/i18n/routes";
 import { ui, WHATSAPP_GREETING } from "@/i18n/ui";
 import { getContact, telHref } from "@/lib/contact";
 import { pageMetadata } from "@/lib/metadata";
-import { addressLines, instagramHandle, whatsappHref } from "@/lib/site";
+import { addressLines, instagramHandle, SITE, whatsappHref } from "@/lib/site";
 
 const COPY = {
   tr: {
@@ -30,6 +32,8 @@ const COPY = {
     address: "Adres",
     directions: "Yol tarifi alın",
     maps: "Google Haritalar",
+    mapAlt: "Mossa Rooms Özlüce'nin Nilüfer'deki konumunu gösteren harita",
+    mapCredit: "© OpenStreetMap katkıda bulunanlar · OpenMapTiles · OpenFreeMap",
   },
   en: {
     title: "Contact",
@@ -47,6 +51,8 @@ const COPY = {
     address: "Address",
     directions: "Get directions",
     maps: "Google Maps",
+    mapAlt: "Map showing the location of Mossa Rooms Özlüce in Nilüfer",
+    mapCredit: "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap",
   },
 } as const;
 
@@ -69,6 +75,42 @@ function ContactCard({
       <div className="mt-1 font-semibold text-ink">{children}</div>
       <div className="mt-4">{action}</div>
     </li>
+  );
+}
+
+/**
+ * A still map of the practice (public/photo/konum-haritasi.webp, centred on it), linked to
+ * Google Maps. A picture instead of an embedded map: no third-party cookies, no script, and
+ * it costs the page one small image.
+ */
+function PracticeMap({ href, alt, credit, label }: { href: string; alt: string; credit: string; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="group relative mt-6 block overflow-hidden rounded-xl border border-line bg-sand outline-offset-4"
+    >
+      <Image
+        src={practiceMap}
+        alt={alt}
+        sizes="(min-width: 1024px) 34rem, 92vw"
+        className="aspect-16/10 h-auto w-full object-cover transition-transform duration-700 ease-out-expo motion-safe:group-hover:scale-[1.03]"
+      />
+      {/* The pin's tip sits on the centre, where the address is. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 32 42"
+        className="absolute top-1/2 left-1/2 h-11 w-auto -translate-x-1/2 -translate-y-full text-brand drop-shadow-[0_6px_8px_rgb(26_51_34/0.28)]"
+      >
+        <path d="M16 0C7.2 0 0 7 0 15.7 0 27.5 16 42 16 42s16-14.5 16-26.3C32 7 24.8 0 16 0Z" fill="currentColor" />
+        <circle cx="16" cy="15.5" r="6" fill="#fbf8f3" />
+      </svg>
+      <span className="absolute right-0 bottom-0 rounded-tl-md bg-paper/85 px-2 py-0.5 text-[0.6875rem] text-ink-soft">
+        {credit}
+      </span>
+    </a>
   );
 }
 
@@ -160,6 +202,15 @@ export async function ContactView({ locale }: { locale: Locale }) {
                   </span>
                 ))}
               </address>
+              {/* The picture shows this address only; a new address in Studio hides it until it is redrawn. */}
+              {contact.address.street === SITE.address.street ? (
+                <PracticeMap
+                  href={contact.mapsUrl}
+                  alt={t.mapAlt}
+                  credit={t.mapCredit}
+                  label={`${t.mapAlt} (${t.maps}, ${newTab})`}
+                />
+              ) : null}
               <Button asChild variant="outline" className="mt-6">
                 <a href={contact.mapsUrl} target="_blank" rel="noopener noreferrer">
                   {t.directions} <ArrowUpRightIcon />

@@ -196,7 +196,7 @@ describe("POST /api/contact: e-mail", () => {
     const POST = await loadRoute();
     await POST(request({ ...appointment, service: "gebelik-donemi-beslenmesi" }));
     const mail = send.mock.calls[0][0];
-    expect(mail.text).toContain("Hizmet: Gebelik Dönemi Beslenmesi");
+    expect(mail.text).toContain("Hizmet: Gebelik ve Emzirme Döneminde Beslenme");
   });
 
   it("answers an English visitor in English and marks the e-mail", async () => {

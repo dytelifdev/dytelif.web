@@ -16,6 +16,9 @@ const COPY = {
     weightUnit: "kg",
     calculate: "Hesapla",
     result: "Yaklaşık BMI değeriniz",
+    interpretBefore: "BMI sonucunuzun yorumlanması için ",
+    interpretLink: "görüşme talep edebilirsiniz",
+    interpretAfter: ".",
     error: "Lütfen geçerli bir boy ve kilo girin.",
     note: "BMI tek başına vücut kompozisyonunu göstermez. Yağ, kas ve su dağılımınızı öğrenmek için profesyonel ölçüm gerekir.",
     book: "Ölçüm randevusu alın",
@@ -29,6 +32,9 @@ const COPY = {
     weightUnit: "kg",
     calculate: "Calculate",
     result: "Your approximate BMI",
+    interpretBefore: "To have your BMI result interpreted, ",
+    interpretLink: "you can request a consultation",
+    interpretAfter: ".",
     error: "Please enter a valid height and weight.",
     note: "BMI alone does not show body composition. A professional measurement is needed to understand fat, muscle and body-water distribution.",
     book: "Book a measurement",
@@ -37,7 +43,16 @@ const COPY = {
 
 const numberFrom = (value: string) => Number(value.trim().replace(",", "."));
 
-export function BmiCalculator({ locale, appointmentHref }: { locale: Locale; appointmentHref: string }) {
+export function BmiCalculator({
+  locale,
+  appointmentHref,
+  consultationHref,
+}: {
+  locale: Locale;
+  appointmentHref: string;
+  /** A consultation request, for having the result interpreted. */
+  consultationHref: string;
+}) {
   const t = COPY[locale];
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
@@ -102,15 +117,28 @@ export function BmiCalculator({ locale, appointmentHref }: { locale: Locale; app
       <div aria-live="polite" className="mt-4 empty:mt-0">
         {error ? <p className="font-semibold text-destructive">{t.error}</p> : null}
         {bmi !== null ? (
-          <p className="text-ink">
-            {t.result}:{" "}
-            <strong className="tabular text-xl text-brand">
-              {bmi.toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", {
-                minimumFractionDigits: 1,
-                maximumFractionDigits: 1,
-              })}
-            </strong>
-          </p>
+          <>
+            <p className="text-ink">
+              {t.result}:{" "}
+              <strong className="tabular text-xl text-brand">
+                {bmi.toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+              </strong>
+            </p>
+            {/* The number alone is not a verdict: the reading is the dietitian's. */}
+            <p className="mt-1 text-sm text-ink-soft">
+              ({t.interpretBefore}
+              <Link
+                href={consultationHref}
+                className="font-semibold text-brand underline decoration-brass/60 underline-offset-[0.2em] transition-colors hover:decoration-brand"
+              >
+                {t.interpretLink}
+              </Link>
+              {t.interpretAfter})
+            </p>
+          </>
         ) : null}
       </div>
       <div className="mt-5 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">

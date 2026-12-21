@@ -54,6 +54,7 @@ function SubMenu({
     setOpen(true);
   };
   const menuId = `menu-${item.href.split("/").pop()}`;
+  const columns = item.children.length > 8;
 
   return (
     <li
@@ -84,7 +85,14 @@ function SubMenu({
         />
       </button>
       <div id={menuId} hidden={!visible} className="absolute top-full left-1/2 z-50 w-max -translate-x-1/2 pt-3">
-        <ul className="min-w-60 rounded-xl border border-line bg-paper p-2 shadow-float">
+        {/* A long list (sixteen specialties) reads down two columns, so the panel stays on screen. */}
+        <ul
+          className={cn(
+            "min-w-60 rounded-xl border border-line bg-paper p-2 shadow-float",
+            columns && "grid grid-flow-col gap-x-1",
+          )}
+          style={columns ? { gridTemplateRows: `repeat(${Math.ceil(item.children.length / 2)}, auto)` } : undefined}
+        >
           {item.children.map((child) => (
             <li key={child.href}>
               <Link

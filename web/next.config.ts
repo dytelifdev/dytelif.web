@@ -29,15 +29,26 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
 ];
 
-/** Specialties that used to live under /hizmetler (old slug, new slug); two slugs changed. */
+/** Specialties that used to live under /hizmetler (old slug, new slug). */
 const MOVED_SPECIALTIES: [string, string][] = [
   ["yetiskin-beslenme-danismanligi", "yetiskin-beslenmesi"],
   ["kilo-yonetimi", "kilo-yonetimi"],
-  ["anne-ve-cocuk-beslenmesi", "anne-ve-cocuk-beslenmesi"],
+  ["anne-ve-cocuk-beslenmesi", "okul-cagi-cocuk-beslenmesi"],
   ["gebelik-ve-emzirme-beslenmesi", "gebelik-donemi-beslenmesi"],
   ["ileri-yas-beslenmesi", "ileri-yas-beslenmesi"],
   ["hastaliklarda-beslenme", "hastaliklarda-beslenme"],
   ["diyabette-beslenme", "diyabette-beslenme"],
+];
+
+/**
+ * Specialties merged into another page on 2026-12-21 (the client's new list of sixteen):
+ * breastfeeding joined pregnancy, and mother & child became school-age child nutrition.
+ */
+const MERGED_SPECIALTIES: [string, string][] = [
+  ["/uzmanlik-alanlari/emzirme-donemi-beslenmesi", "/uzmanlik-alanlari/gebelik-donemi-beslenmesi"],
+  ["/uzmanlik-alanlari/anne-ve-cocuk-beslenmesi", "/uzmanlik-alanlari/okul-cagi-cocuk-beslenmesi"],
+  ["/en/specialties/breastfeeding-nutrition", "/en/specialties/pregnancy-nutrition"],
+  ["/en/specialties/mother-and-child-nutrition", "/en/specialties/school-age-child-nutrition"],
 ];
 
 const nextConfig: NextConfig = {
@@ -73,6 +84,7 @@ const nextConfig: NextConfig = {
         destination: `/uzmanlik-alanlari/${to}`,
         permanent: true,
       })),
+      ...MERGED_SPECIALTIES.map(([source, destination]) => ({ source, destination, permanent: true })),
       // Pages removed at the client's request.
       ...["/urunler", "/galeri", "/duyurular", "/duyurular/:slug"].map((source) => ({
         source,

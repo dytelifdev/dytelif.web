@@ -47,10 +47,14 @@ const OFFERING_TEXT = /* groq */ `{
   summary,
   intro,
   audience,
+  included,
+  preparation,
   focus { title, lead, points[]{ term, detail }, note },
   faqs[]{ question, answer },
   need,
-  imageAlt
+  imageAlt,
+  seoTitle,
+  seoDescription
 }`;
 
 /** Text, order and home page selection for the fixed specialties and services. */
@@ -80,7 +84,7 @@ export const POST_QUERY = defineQuery(`*[_type == "post" && slug.current == $slu
   publishedAt,
   _updatedAt,
   coverImage${IMAGE},
-  body,
+  body[]{ ..., _type == "image" => ${IMAGE} },
   seo { title, description, image${IMAGE} },
   "related": *[_type == "post" && slug.current != ^.slug.current && ${PUBLISHED}]
     | order(publishedAt desc)[0...3] {

@@ -224,6 +224,26 @@
           },
           "optional": true
         },
+        "included": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
+        "preparation": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        },
         "focus": {
           "type": "objectAttribute",
           "value": {
@@ -284,6 +304,20 @@
           "optional": true
         },
         "imageAlt": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "seoTitle": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "seoDescription": {
           "type": "objectAttribute",
           "value": {
             "type": "string"

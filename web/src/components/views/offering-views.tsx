@@ -14,8 +14,8 @@ import { Process } from "@/components/site/process";
 import { Container, Section } from "@/components/site/section";
 import { TermRows } from "@/components/site/term-rows";
 import { Button } from "@/components/ui/button";
-import { BODY_ANALYSIS_REPORT, INCLUDED } from "@/content/general";
-import type { Offering } from "@/content/offerings";
+import { INCLUDED } from "@/content/general";
+import { type Offering, paragraphs } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
 import {
   OFFERING_IDS,
@@ -41,7 +41,7 @@ const COPY = {
     specialty: {
       title: "Uzmanlık Alanlarım",
       description:
-        "Yetişkin, kilo yönetimi, anne ve çocuk, gebelik, emzirme, ileri yaş, hastalıklar ve diyabette kişiye özel beslenme danışmanlığı; Nilüfer, Bursa'da yüz yüze ve online.",
+        "Bebeklikten ileri yaşa; gebelik, kadın sağlığı ve PMOS, diyabet, insülin direnci, sindirim sağlığı ve sporcu beslenmesinde kişiye özel danışmanlık. Nilüfer, Bursa ve online.",
       lead: "Sizin hikâyeniz, sizin bedeniniz ve tamamen size özel bir yol haritası…",
       list: "Uzmanlık alanları listesi",
       others: "Diğer uzmanlık alanları",
@@ -65,6 +65,7 @@ const COPY = {
     forWhom: "Kimler için?",
     included: "Görüşmede neler var?",
     reportIncluded: "Ölçüm raporunuzda neler var?",
+    preparation: "Ölçüm öncesi nelere dikkat etmelisiniz?",
     inPerson: "Yüz yüze",
     online: "Online",
     onlineText: "Türkiye'nin her yerinden görüntülü görüşme",
@@ -83,7 +84,7 @@ const COPY = {
     specialty: {
       title: "My specialties",
       description:
-        "Personal nutrition counselling for adults, weight management, mother and child, pregnancy, breastfeeding, later life, health conditions and diabetes; in person in Nilüfer, Bursa, and online.",
+        "From infancy to later life: personal counselling for pregnancy, women's health and PMOS, diabetes, insulin resistance, digestive health and sports nutrition. Nilüfer, Bursa and online.",
       lead: "Your story, your body and a roadmap made entirely for you…",
       list: "List of specialties",
       others: "Other specialties",
@@ -107,6 +108,7 @@ const COPY = {
     forWhom: "Who is it for?",
     included: "What does a consultation include?",
     reportIncluded: "What is included in your measurement report?",
+    preparation: "How should you prepare for the measurement?",
     inPerson: "In person",
     online: "Online",
     onlineText: "Video sessions from anywhere in Türkiye",
@@ -227,14 +229,14 @@ export async function ServicesView({ locale }: { locale: Locale }) {
           <h2 id="gorusmede-neler-var" className="text-headline font-bold">
             {t.included}
           </h2>
-          <IncludedList locale={locale} />
+          <IncludedList items={INCLUDED[locale]} />
         </Container>
       </Section>
     </>
   );
 }
 
-function IncludedList({ locale, items = INCLUDED[locale] }: { locale: Locale; items?: readonly string[] }) {
+function IncludedList({ items }: { items: readonly string[] }) {
   return (
     <ul className="grid gap-3.5">
       {items.map((item) => (
@@ -246,6 +248,19 @@ function IncludedList({ locale, items = INCLUDED[locale] }: { locale: Locale; it
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A sand card with a checked list: "Görüşmede neler var?" and the measurement checklists. */
+function ListCard({ title, items, className }: { title: string; items: readonly string[]; className?: string }) {
+  if (items.length === 0) return null;
+  return (
+    <div className={cn("mt-12 rounded-2xl bg-sand p-6 sm:p-8", className)}>
+      <h2 className="text-2xl font-bold">{title}</h2>
+      <div className="mt-6">
+        <IncludedList items={items} />
+      </div>
+    </div>
   );
 }
 
@@ -265,8 +280,8 @@ export async function offeringMetadata(kind: OfferingKind, slug: string, locale:
   const og = await openGraph({ type: "website", ...ogLocale(locale) });
   const { src, width, height } = offering.image.src;
   return {
-    title: offering.title,
-    description: offering.summary,
+    title: offering.seoTitle || offering.title,
+    description: offering.seoDescription || offering.summary,
     alternates: offeringAlternates(id, locale),
     // Share cards show the page's own photo.
     openGraph: { ...og, images: [{ url: src, width, height, alt: offering.image.alt }] },
@@ -314,6 +329,8 @@ async function OfferingDetail({
   const wa = whatsappHref(contact.whatsapp, whatsappAbout(locale, offering.title));
   const index = pagePath(offeringIndex(kind), locale);
   const bodyAnalysis = id === "vucut-analizi-ve-olcum";
+  // The titled band shows only when it has something to list.
+  const focus = offering.focus?.title && offering.focus.points.length > 0 ? offering.focus : undefined;
 
   return (
     <>
@@ -361,9 +378,19 @@ async function OfferingDetail({
       <Section tone="ivory" className="py-16 sm:py-20 lg:py-24">
         <Container className="grid gap-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-16">
           <div>
-            <p className="max-w-2xl text-lg leading-relaxed text-ink">{offering.intro}</p>
+            <div className="grid max-w-2xl gap-5 text-lg leading-relaxed text-ink">
+              {paragraphs(offering.intro).map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </div>
 
-            {bodyAnalysis ? <BmiCalculator locale={locale} appointmentHref={appointment} /> : null}
+            {bodyAnalysis ? (
+              <BmiCalculator
+                locale={locale}
+                appointmentHref={appointment}
+                consultationHref={pagePath("appointment", locale)}
+              />
+            ) : null}
 
             <h2 className="mt-12 text-2xl font-bold sm:text-3xl">{t.forWhom}</h2>
             <ul className="mt-6 grid gap-3.5">
@@ -377,12 +404,10 @@ async function OfferingDetail({
               ))}
             </ul>
 
-            <div className="mt-12 rounded-2xl bg-sand p-6 sm:p-8">
-              <h2 className="text-2xl font-bold">{bodyAnalysis ? t.reportIncluded : t.included}</h2>
-              <div className="mt-6">
-                <IncludedList locale={locale} items={bodyAnalysis ? BODY_ANALYSIS_REPORT[locale] : undefined} />
-              </div>
-            </div>
+            <ListCard title={bodyAnalysis ? t.reportIncluded : t.included} items={offering.included} />
+            {offering.preparation?.length ? (
+              <ListCard title={t.preparation} items={offering.preparation} className="mt-5" />
+            ) : null}
 
             {kind === "specialty" ? <Formats locale={locale} contact={contact} /> : null}
           </div>
@@ -407,24 +432,28 @@ async function OfferingDetail({
         </Container>
       </Section>
 
-      <Section tone="sand" aria-labelledby="odak" className="py-16 sm:py-20 lg:py-24">
-        <Container className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
-          <div>
-            <h2 id="odak" className="text-headline font-bold">
-              {offering.focus.title}
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-ink-soft">{offering.focus.lead}</p>
-          </div>
-          <div>
-            <TermRows items={offering.focus.points} />
-            {offering.focus.note ? (
-              <p className="mt-6 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-soft">{offering.focus.note}</p>
-            ) : null}
-          </div>
-        </Container>
-      </Section>
+      {focus ? (
+        <Section tone="sand" aria-labelledby="odak" className="py-16 sm:py-20 lg:py-24">
+          <Container className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
+            <div>
+              <h2 id="odak" className="text-headline font-bold">
+                {focus.title}
+              </h2>
+              {focus.lead ? <p className="mt-4 text-lg leading-relaxed text-ink-soft">{focus.lead}</p> : null}
+            </div>
+            <div>
+              <TermRows items={focus.points} />
+              {focus.note ? (
+                <p className="mt-6 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-soft">{focus.note}</p>
+              ) : null}
+            </div>
+          </Container>
+        </Section>
+      ) : null}
 
-      <Faq locale={locale} items={offering.faqs} id="konu-sss" title={t[kind].faq} lead={t.faqLead} />
+      {offering.faqs.length > 0 ? (
+        <Faq locale={locale} items={offering.faqs} id="konu-sss" title={t[kind].faq} lead={t.faqLead} />
+      ) : null}
     </>
   );
 }

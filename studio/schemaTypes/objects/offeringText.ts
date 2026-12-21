@@ -1,10 +1,20 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+const BODY_ANALYSIS = "vucut-analizi-ve-olcum";
+
 /** One language of a specialty or service page. Every field mirrors a part of the page. */
 export const offeringText = defineType({
   name: "offeringText",
   title: "Sayfa metni",
   type: "object",
+  fieldsets: [
+    {
+      name: "seo",
+      title: "Arama motorları (SEO)",
+      description: "Google sonuçlarında ve tarayıcı sekmesinde görünen başlık ile açıklama.",
+      options: { collapsible: true, collapsed: true },
+    },
+  ],
   fields: [
     defineField({
       name: "title",
@@ -15,17 +25,17 @@ export const offeringText = defineType({
     }),
     defineField({
       name: "summary",
-      title: "Kısa özet",
+      title: "Kısa açıklama",
       description: "Kartlarda ve sayfa başlığının altında görünen tek cümle.",
       type: "text",
       rows: 3,
     }),
     defineField({
       name: "intro",
-      title: "Giriş paragrafı",
-      description: "Sayfanın ilk paragrafı.",
+      title: "Giriş metni",
+      description: "Sayfanın ilk paragrafları. Yeni paragraf için bir satır boş bırakın.",
       type: "text",
-      rows: 4,
+      rows: 8,
     }),
     defineField({
       name: "audience",
@@ -35,11 +45,28 @@ export const offeringText = defineType({
       of: [defineArrayMember({ type: "string" })],
     }),
     defineField({
+      name: "included",
+      title: "Görüşmede neler var?",
+      description:
+        "Bu sayfaya özel liste; her satır bir madde. Vücut analizi sayfasında “Ölçüm raporunuzda neler var?” başlığıyla görünür.",
+      type: "array",
+      of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "preparation",
+      title: "Ölçüm öncesi nelere dikkat etmelisiniz?",
+      description: "Her satır bir madde.",
+      type: "array",
+      of: [defineArrayMember({ type: "string" })],
+      hidden: ({ document }) => document?.offeringId !== BODY_ANALYSIS,
+    }),
+    defineField({
       name: "focus",
       title: "Odak bölümü",
-      description: "Sayfanın ortasındaki başlıklı madde listesi.",
+      description:
+        "İsteğe bağlı: sayfanın ortasındaki başlıklı madde listesi (hizmet sayfalarında kullanılıyor). Maddeler boşsa bölüm görünmez.",
       type: "object",
-      options: { collapsible: true, collapsed: false },
+      options: { collapsible: true, collapsed: true },
       fields: [
         defineField({ name: "title", title: "Başlık", type: "string" }),
         defineField({ name: "lead", title: "Giriş cümlesi", type: "text", rows: 2 }),
@@ -78,7 +105,7 @@ export const offeringText = defineType({
     defineField({
       name: "faqs",
       title: "Sorular ve cevaplar",
-      description: "Sayfanın sonundaki sorular.",
+      description: "İsteğe bağlı: sayfanın sonundaki sorular. Boşsa bölüm görünmez.",
       type: "array",
       of: [
         defineArrayMember({
@@ -104,6 +131,23 @@ export const offeringText = defineType({
       title: "Görselin alternatif metni",
       description: "Görme engelli ziyaretçiler ve arama motorları için sayfadaki fotoğrafı kısaca anlatın.",
       type: "string",
+    }),
+    defineField({
+      name: "seoTitle",
+      title: "SEO başlığı",
+      description: "Sonuna “| Dyt. Elif Sude Özkan” kendiliğinden eklenir. Boşsa sayfa başlığı kullanılır.",
+      type: "string",
+      fieldset: "seo",
+      validation: (rule) => rule.max(70).warning("Arama sonuçlarında 60–70 karakterden sonrası kesilebilir."),
+    }),
+    defineField({
+      name: "seoDescription",
+      title: "SEO açıklaması",
+      description: "Arama sonuçlarında başlığın altında görünür. Boşsa kısa açıklama kullanılır.",
+      type: "text",
+      rows: 3,
+      fieldset: "seo",
+      validation: (rule) => rule.max(170).warning("Arama sonuçlarında 160 karakterden sonrası kesilebilir."),
     }),
   ],
 });

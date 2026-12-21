@@ -3,7 +3,7 @@ import { safeHref } from "./safe-href";
 
 describe("safeHref", () => {
   it.each([
-    "https://www.instagram.com/bursadiyetisyenelifsudeozkan/",
+    "https://www.instagram.com/dyt.elifsudeozkan/",
     "http://example.com",
     "mailto:info.elifsudeozkan@gmail.com",
     "tel:+905330167278",

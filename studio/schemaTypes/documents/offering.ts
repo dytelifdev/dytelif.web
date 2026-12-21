@@ -7,7 +7,7 @@ const KINDS = [
 ];
 
 /**
- * The eight specialties and three services. The set and the page addresses are fixed in the
+ * The sixteen specialties and three services. The set and the page addresses are fixed in the
  * site's code; Studio edits their text in both languages, their order and the home page
  * selection. Documents cannot be created or deleted here.
  */

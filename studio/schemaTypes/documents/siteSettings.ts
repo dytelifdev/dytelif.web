@@ -143,7 +143,7 @@ export const siteSettings = defineType({
       title: "Instagram adresi",
       type: "url",
       group: "social",
-      initialValue: "https://www.instagram.com/bursadiyetisyenelifsudeozkan/",
+      initialValue: "https://www.instagram.com/dyt.elifsudeozkan/",
       validation: (rule) => rule.uri({ scheme: ["https"] }),
     }),
     ...(

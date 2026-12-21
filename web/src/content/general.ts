@@ -78,7 +78,7 @@ export const DEFAULT_FAQS: Localized<FaqItem[]> = {
     {
       question: "Hangi gruplarla çalışıyorsunuz?",
       answer:
-        "Yetişkinler, anne ve çocuk, gebelik ve emzirme dönemi ile ileri yaş. Ayrıca hastalık durumlarında bireysel gereksinimlere uygun beslenme planlaması yapıyorum.",
+        "Bebeklikten ileri yaşa her dönemde: gebeliğe hazırlık, gebelik ve emzirme, ek gıdaya geçiş, okul çağı, ergenlik, kadın sağlığı ve menopoz. Diyabet, insülin direnci, sindirim sorunları ve besin alerjileri gibi sağlık durumlarında, sporcu ve bitkisel beslenmede de kişiye özel plan hazırlıyorum.",
     },
     {
       question: "Hazır bir diyet listesi mi veriyorsunuz?",
@@ -110,7 +110,7 @@ export const DEFAULT_FAQS: Localized<FaqItem[]> = {
     {
       question: "Which groups do you work with?",
       answer:
-        "Adults, mothers and children, pregnancy and breastfeeding, and later life. I also plan nutrition around individual needs in health conditions.",
+        "Every stage from infancy to later life: preparing for pregnancy, pregnancy and breastfeeding, starting solids, school age, adolescence, women's health and menopause. I also prepare personal plans for health conditions such as diabetes, insulin resistance, digestive problems and food allergies, and for sports and plant-based nutrition.",
     },
     {
       question: "Do you hand out a ready-made diet list?",
@@ -131,13 +131,13 @@ export const FACTS: Localized<string[]> = {
     "Hazır liste yok: program yalnızca size göre hazırlanır",
     "Ölçüm, tahlil ve vücut analiziyle başlayan değerlendirme",
     "Her görüşmede birlikte güncellenen plan",
-    "Yetişkin, anne ve çocuk, gebelik ve ileri yaş dönemleri için ayrı yaklaşım",
+    "Bebeklikten ileri yaşa, her dönem ve ihtiyaç için ayrı yaklaşım",
   ],
   en: [
     "No ready-made lists: your programme is prepared for you alone",
     "An assessment that starts with measurements, blood tests and body composition analysis",
     "A plan updated together at every session",
-    "A separate approach for adults, mother and child, pregnancy and later life",
+    "A separate approach for every stage and need, from infancy to later life",
   ],
 };
 
@@ -198,26 +198,6 @@ export const INCLUDED: Localized<string[]> = {
     "Blood test and body composition results interpreted together",
     "A personal programme suited to your life and health",
     "Plan updates at regular follow-up sessions",
-  ],
-};
-
-/** Outputs shown on the standalone body-analysis report; this service does not include a diet plan. */
-export const BODY_ANALYSIS_REPORT: Localized<string[]> = {
-  tr: [
-    "Ağırlık, ideal kilo aralığı ve beden kitle indeksi (BMI)",
-    "Vücut yağ oranı, yağ kütlesi, yağsız kütle ve kas değerleri",
-    "Toplam vücut suyu ile hücre içi ve hücre dışı sıvı değerleri",
-    "Bazal metabolizma hızı, metabolik yaş, obezite derecesi ve iç yağlanma",
-    "Kol, bacak ve gövde için bölgesel yağ ve kas dağılımı",
-    "Tekrarlanan ölçümlerde ağırlık, yağ, yağsız kütle ve su değişim grafikleri",
-  ],
-  en: [
-    "Weight, ideal-weight range and body mass index (BMI)",
-    "Body-fat percentage, fat mass, lean mass and muscle values",
-    "Total body water plus intracellular and extracellular fluid values",
-    "Basal metabolic rate, metabolic age, degree of obesity and visceral fat",
-    "Segmental fat and muscle distribution for the arms, legs and trunk",
-    "Weight, fat, lean-mass and body-water trend charts across repeat measurements",
   ],
 };
 
