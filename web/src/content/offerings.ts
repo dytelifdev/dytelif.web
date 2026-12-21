@@ -446,7 +446,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
   },
   "ergen-beslenmesi": {
     image: ergen,
-    focus: "50% 30%",
+    focus: "40% 45%",
     text: {
       tr: {
         title: "Ergen Beslenmesi",
@@ -470,7 +470,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
         ],
         faqs: [],
         need: "Ergenlik çağındaki çocuğum için destek istiyorum",
-        imageAlt: "Kalabalık bir sofrada yemek yiyen genç",
+        imageAlt: "Sarı bir masada beslenme kutusu, defter ve kalemler",
         seoTitle: "Ergen Beslenmesi",
         seoDescription:
           "Ergenlik döneminde büyümeyi destekleyen, beden algısını gözeten ve gencin sürdürebileceği dengeli beslenme planı. Nilüfer, Bursa ve online.",
@@ -497,7 +497,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
         ],
         faqs: [],
         need: "I'd like support for my teenager",
-        imageAlt: "A teenager eating at a busy dinner table",
+        imageAlt: "A lunch box, a notebook and pencils on a yellow desk",
         seoTitle: "Adolescent Nutrition",
         seoDescription:
           "A balanced nutrition plan for adolescence that supports growth, is mindful of body image and that teenagers can keep up. Nilüfer, Bursa and online.",
@@ -927,7 +927,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
   },
   "sporcu-beslenmesi": {
     image: sporcu,
-    focus: "60% 40%",
+    focus: "55% 50%",
     text: {
       tr: {
         title: "Sporcu Beslenmesi",
@@ -951,7 +951,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
         ],
         faqs: [],
         need: "Spor yapıyorum, performansımı beslenmeyle desteklemek istiyorum",
-        imageAlt: "Spor salonunda şişeden su içen sporcu",
+        imageAlt: "Dambılların yanında elde tutulan protein içeceği",
         seoTitle: "Sporcu Beslenmesi",
         seoDescription:
           "Antrenman programınıza ve hedeflerinize göre performansı, kas gelişimini ve toparlanmayı destekleyen sporcu beslenmesi. Nilüfer, Bursa ve online.",
@@ -978,7 +978,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
         ],
         faqs: [],
         need: "I train regularly and want my nutrition to support my performance",
-        imageAlt: "An athlete drinking water from a bottle in a gym",
+        imageAlt: "A protein shake held beside a pair of dumbbells",
         seoTitle: "Sports Nutrition",
         seoDescription:
           "Sports nutrition that supports performance, muscle growth and recovery, built around your training programme and goals. Nilüfer, Bursa and online.",

@@ -1,5 +1,5 @@
 import { ArrowRightIcon } from "lucide-react";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import type { Offering } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
@@ -76,6 +76,16 @@ export function OfferingGrid({
 }
 
 /**
+ * Below md the compact card's photo is a w-28 / sm:w-36 column as tall as the card (up to about
+ * 1.25 times its width), so a wide photo needs more width than the column to cover it.
+ */
+function thumbSizes(src: StaticImageData) {
+  const ratio = src.width / src.height;
+  const width = (rem: number, tall: number) => `${+(rem * Math.max(1, tall * ratio)).toFixed(2)}rem`;
+  return `(min-width: 640px) ${width(9, 1)}, ${width(7, 1.25)}`;
+}
+
+/**
  * The home page's short selection: three across on desktop (two rows of three), photo
  * on top; on phones a compact row with a square thumbnail, and only the first `mobileLimit`.
  */
@@ -98,7 +108,7 @@ export function OfferingCompactGrid({
                 src={item.image.src}
                 alt=""
                 fill
-                sizes={coverSizes("(min-width: 1024px) 25rem, (min-width: 768px) 46vw, 15rem", item.image.src, 16 / 10)}
+                sizes={`${coverSizes("(min-width: 1024px) 25rem, (min-width: 768px) 46vw", item.image.src, 16 / 10)}, ${thumbSizes(item.image.src)}`}
                 quality={item.image.quality}
                 className="object-cover transition-transform duration-700 ease-out-expo motion-safe:group-hover:scale-[1.04]"
                 style={{ objectPosition: item.image.focus }}

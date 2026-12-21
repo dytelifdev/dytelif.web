@@ -41,11 +41,15 @@ export function imageSource(image: SanityImageValue & { asset: { _id: string } }
 
 export function ogImageUrl(image: SanityImageValue | null | undefined) {
   if (!hasImage(image)) return undefined;
-  return builder
-    .image(image as Parameters<typeof builder.image>[0])
-    .width(1200)
-    .height(630)
-    .fit("crop")
-    .auto("format")
-    .url();
+  return (
+    builder
+      .image(image as Parameters<typeof builder.image>[0])
+      .width(1200)
+      .height(630)
+      .fit("crop")
+      // A fixed JPEG, not auto format: share crawlers (WhatsApp above all) skip WebP and AVIF.
+      .format("jpg")
+      .quality(80)
+      .url()
+  );
 }

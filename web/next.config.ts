@@ -51,6 +51,13 @@ const MERGED_SPECIALTIES: [string, string][] = [
   ["/en/specialties/mother-and-child-nutrition", "/en/specialties/school-age-child-nutrition"],
 ];
 
+const REMOVED_POSTS = [
+  "lif-tuketimini-artirmanin-kolay-yollari",
+  "besin-etiketini-okumanin-kisa-yolu",
+  "dengeli-bir-tabak-nasil-kurulur",
+  "gun-icinde-su-icmeyi-kolaylastiran-aliskanliklar",
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -73,6 +80,8 @@ const nextConfig: NextConfig = {
     // their own CDN loader per image (components/cdn-image.tsx).
     formats: ["image/avif", "image/webp"],
     qualities: [75, 90],
+    // The defaults plus 480, so ~25rem cards don't jump to the 640 device size.
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
@@ -91,6 +100,8 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       })),
+      // Launch sample posts, replaced by the client's own articles (2026-12-21).
+      ...REMOVED_POSTS.map((slug) => ({ source: `/blog/${slug}`, destination: "/blog", permanent: true })),
     ];
   },
   turbopack: {

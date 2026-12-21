@@ -1,11 +1,22 @@
 /**
+ * The public origin used for canonical links, the sitemap, JSON-LD and share images. On Vercel
+ * it is the project's production domain: the vercel.app address today, and the custom domain
+ * by itself once one is attached in Vercel. Elsewhere NEXT_PUBLIC_SITE_URL, then the planned domain.
+ */
+function siteUrl() {
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const url = vercel ? `https://${vercel}` : process.env.NEXT_PUBLIC_SITE_URL || "https://dytelifsudeozkan.com";
+  return url.replace(/\/$/, "");
+}
+
+/**
  * Verified fallbacks used until (or unless) the editor fills Site ayarları in Sanity.
  * Every value here was confirmed by the client; do not add unconfirmed facts. Copy in both
  * languages lives in content/general.ts.
  */
 export const SITE = {
   name: "Dyt. Elif Sude Özkan",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://dytelifsudeozkan.com").replace(/\/$/, ""),
+  url: siteUrl(),
   whatsapp: "905330167278",
   phoneDisplay: "+90 533 016 72 78",
   email: "info.elifsudeozkan@gmail.com",

@@ -278,13 +278,16 @@ export async function offeringMetadata(kind: OfferingKind, slug: string, locale:
   if (!id) return { title: COPY[locale].notFound, robots: { index: false } };
   const offering = await loadOffering(id, locale);
   const og = await openGraph({ type: "website", ...ogLocale(locale) });
-  const { src, width, height } = offering.image.src;
   return {
     title: offering.seoTitle || offering.title,
     description: offering.seoDescription || offering.summary,
     alternates: offeringAlternates(id, locale),
-    // Share cards show the page's own photo.
-    openGraph: { ...og, images: [{ url: src, width, height, alt: offering.image.alt }] },
+    // Share cards show the page's own photo, cut to 1200x630 JPEG in public/og so WhatsApp,
+    // Facebook and LinkedIn all accept it.
+    openGraph: {
+      ...og,
+      images: [{ url: `/og/${id}.jpg`, width: 1200, height: 630, type: "image/jpeg", alt: offering.image.alt }],
+    },
   };
 }
 

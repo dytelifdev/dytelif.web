@@ -29,8 +29,16 @@ export async function openGraph(
   ...pageImages: (SanityImageValue | null | undefined)[]
 ): Promise<OpenGraph> {
   const settings = await getSettings();
-  const url = [...pageImages, settings?.ogImage].map((image) => ogImageUrl(image)).find(Boolean);
+  const image = [...pageImages, settings?.ogImage].find((candidate) => ogImageUrl(candidate));
+  const url = ogImageUrl(image);
   const merged = { locale: OG_LOCALE.tr, siteName: SITE.name, ...og };
   const alt = merged.locale === OG_LOCALE.en ? DEFAULT_ALT.en_US : DEFAULT_ALT.tr_TR;
-  return { ...merged, images: [url ? { url, ...SIZE } : { url: "/og.png", ...SIZE, alt }] };
+  return {
+    ...merged,
+    images: [
+      url
+        ? { url, ...SIZE, type: "image/jpeg", alt: image?.alt || alt }
+        : { url: "/og.png", ...SIZE, type: "image/png", alt },
+    ],
+  };
 }

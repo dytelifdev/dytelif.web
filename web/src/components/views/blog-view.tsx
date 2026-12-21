@@ -15,7 +15,8 @@ export const TURKISH_NOTE = "In Turkish";
 
 const COPY = {
   tr: {
-    description: "Kişiye özel, sürdürülebilir ve bilimsel beslenme rehberi: dengeli tabak, etiket okuma, su ve lif.",
+    description:
+      "Gebelikte beslenme, hormon sağlığı, regl dönemi, saç sağlığı ve günlük beslenme alışkanlıkları üzerine kişiye özel, bilimsel yazılar.",
     lead: "Kişiye özel, sürdürülebilir ve bilimsel beslenme rehberi.",
     list: "Yazılar",
     emptyTitle: "İlk yazılar hazırlanıyor",
@@ -24,7 +25,7 @@ const COPY = {
   },
   en: {
     description:
-      "A personal, sustainable and science-based nutrition guide: the balanced plate, reading labels, water and fibre. Articles are in Turkish.",
+      "Personal, science-based articles on eating in pregnancy, hormonal health, the menstrual cycle, hair health and everyday eating. Written in Turkish.",
     lead: "A personal, sustainable and science-based nutrition guide. The articles are written in Turkish.",
     list: "Articles",
     emptyTitle: "The first articles are on their way",
