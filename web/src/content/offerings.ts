@@ -446,7 +446,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
   },
   "ergen-beslenmesi": {
     image: ergen,
-    focus: "40% 45%",
+    focus: "30% 35%",
     text: {
       tr: {
         title: "Ergen Beslenmesi",
@@ -470,7 +470,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
         ],
         faqs: [],
         need: "Ergenlik çağındaki çocuğum için destek istiyorum",
-        imageAlt: "Sarı bir masada beslenme kutusu, defter ve kalemler",
+        imageAlt: "Önünde meyve ve sebze sepeti olan, masada oturan genç bir kız",
         seoTitle: "Ergen Beslenmesi",
         seoDescription:
           "Ergenlik döneminde büyümeyi destekleyen, beden algısını gözeten ve gencin sürdürebileceği dengeli beslenme planı. Nilüfer, Bursa ve online.",
@@ -497,7 +497,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
         ],
         faqs: [],
         need: "I'd like support for my teenager",
-        imageAlt: "A lunch box, a notebook and pencils on a yellow desk",
+        imageAlt: "A teenage girl sitting at a table behind a basket of fruit and vegetables",
         seoTitle: "Adolescent Nutrition",
         seoDescription:
           "A balanced nutrition plan for adolescence that supports growth, is mindful of body image and that teenagers can keep up. Nilüfer, Bursa and online.",
