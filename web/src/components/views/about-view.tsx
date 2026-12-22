@@ -1,8 +1,7 @@
 import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
-import { AutoScrollStrip } from "@/components/site/auto-scroll-strip";
 import { CredentialViewer, type ViewerLabels } from "@/components/site/credential-viewer";
 import { PageHero } from "@/components/site/page-hero";
 import { hasPartners, Partners } from "@/components/site/partners";
@@ -74,8 +73,12 @@ export async function AboutView({ locale }: { locale: Locale }) {
   const studioStory = paragraphs(pickLocale(settings?.aboutIntro, locale));
   const story = studioStory.length > 0 ? studioStory : STORY[locale];
   const credentials = getCredentials(locale);
-  // A short list is repeated so the loop always has enough documents to fill wide screens.
-  const slides = credentials.length < 6 ? [...credentials, ...credentials] : credentials;
+  // Below lg the documents sit in two rows: the diploma and the newest certificate, then the rest.
+  const topRow = 2;
+  const ratio = (item: (typeof credentials)[number]) => item.image.width / item.image.height;
+  const sum = (items: typeof credentials) => items.reduce((total, item) => total + ratio(item), 0);
+  const ratioTotal = sum(credentials);
+  const rowTotals = [sum(credentials.slice(0, topRow)), sum(credentials.slice(topRow))];
   const specialties = await loadOfferings(locale, "specialty");
 
   const bands: ((tone: Tone) => ReactNode)[] = [
@@ -131,35 +134,37 @@ export async function AboutView({ locale }: { locale: Locale }) {
     (tone) => (
       <Section key="certificates" tone={tone} aria-labelledby="sertifikalar" className="py-16 sm:py-20 lg:py-24">
         <Container>
-          <SectionHeader id="sertifikalar" title={t.certificates} className="mb-0 lg:mb-0" />
-        </Container>
-        {/* Documents only, on a strip that keeps flowing like the collaborations band. Every scan
-            shares one height, so upright and landscape sheets line up; each opens full size. */}
-        <div className="mx-auto max-w-384">
-          <AutoScrollStrip label={t.certificates} roleDescription={ui(locale).scrollingStrip}>
-            {slides.map((item, i) => {
-              const duplicate = i >= credentials.length;
-              const ratio = item.image.width / item.image.height;
-              const width = (rem: number) => `${(rem * ratio).toFixed(1)}rem`;
+          <SectionHeader id="sertifikalar" title={t.certificates} />
+          {/* Scans only, standing still side by side at one shared height: each takes a width in
+              proportion to its own sheet, so upright and landscape documents fill the row edge to
+              edge. One row on large screens, two below. Each opens full size. */}
+          <ul className="flex flex-wrap gap-x-4 lg:gap-x-5">
+            {credentials.map((item, i) => {
+              const r = ratio(item);
+              const rowTotal = rowTotals[i < topRow ? 0 : 1];
+              // Content width on large screens is 76rem less four 1.25rem gaps.
+              const sizes = `(min-width: 1024px) ${((r / ratioTotal) * 71).toFixed(1)}rem, calc((100vw - 3rem) * ${(r / rowTotal).toFixed(3)})`;
               return (
-                <li key={`${item.id}-${i}`} className="flex-none py-1 pl-5" aria-hidden={duplicate || undefined}>
-                  <div className="relative overflow-hidden rounded-2xl bg-paper shadow-card">
+                <Fragment key={item.id}>
+                  {i === topRow ? <li aria-hidden="true" className="basis-full lg:hidden" /> : null}
+                  <li
+                    className={`relative min-w-0 overflow-hidden rounded-2xl bg-paper shadow-card transition-shadow duration-300 hover:shadow-lift ${i >= topRow ? "mt-4 lg:mt-0" : ""}`}
+                    style={{ flex: `${r} 1 0%` }}
+                  >
                     <CredentialViewer
                       image={item.image}
                       alt={item.alt}
                       title={item.title}
                       description={`${item.issuer} · ${item.detail}`}
                       labels={labels}
-                      sizes={`(min-width: 1024px) ${width(18)}, (min-width: 640px) ${width(16)}, ${width(13)}`}
-                      tabIndex={duplicate ? -1 : undefined}
-                      className="h-52 w-auto sm:h-64 lg:h-72"
+                      sizes={sizes}
                     />
-                  </div>
-                </li>
+                  </li>
+                </Fragment>
               );
             })}
-          </AutoScrollStrip>
-        </div>
+          </ul>
+        </Container>
       </Section>
     ),
     ...(partners ? [(tone: Tone) => <Partners key="partners" locale={locale} tone={tone} />] : []),

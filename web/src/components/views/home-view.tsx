@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CalendarCheckIcon, CheckIcon, MapPinIcon, VideoIcon } from "lucide-react";
+import { ArrowRightIcon, CalendarCheckIcon, MapPinIcon, VideoIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
@@ -14,7 +14,7 @@ import { Container, Section, SectionHeader, tonesFromEnd, type Tone } from "@/co
 import { ServiceModes } from "@/components/site/service-modes";
 import { hasTestimonials, Testimonials } from "@/components/site/testimonials";
 import { Button } from "@/components/ui/button";
-import { FACTS, SITE_COPY } from "@/content/general";
+import { SITE_COPY } from "@/content/general";
 import { loadOfferings } from "@/lib/offerings";
 import { type Locale, pickLocale } from "@/i18n/config";
 import { offeringPath, pagePath } from "@/i18n/routes";
@@ -174,16 +174,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
             </h1>
             <p className="mt-5 text-2xl leading-snug font-bold text-brand sm:text-3xl">{headline}</p>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">{intro}</p>
-            <ul className="mt-7 grid gap-3">
-              {FACTS[locale].map((fact) => (
-                <li key={fact} className="flex gap-3">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand text-white">
-                    <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={3} />
-                  </span>
-                  <span className="text-ink">{fact}</span>
-                </li>
-              ))}
-            </ul>
             <div data-wa-cta className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <a href={wa} target="_blank" rel="noopener noreferrer">

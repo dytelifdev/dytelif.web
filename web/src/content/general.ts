@@ -125,22 +125,6 @@ export const DEFAULT_FAQS: Localized<FaqItem[]> = {
   ],
 };
 
-/** Home page, beside her portrait. */
-export const FACTS: Localized<string[]> = {
-  tr: [
-    "Hazır liste yok: program yalnızca size göre hazırlanır",
-    "Ölçüm, tahlil ve vücut analiziyle başlayan değerlendirme",
-    "Her görüşmede birlikte güncellenen plan",
-    "Bebeklikten ileri yaşa, her dönem ve ihtiyaç için ayrı yaklaşım",
-  ],
-  en: [
-    "No ready-made lists: your programme is prepared for you alone",
-    "An assessment that starts with measurements, blood tests and body composition analysis",
-    "A plan updated together at every session",
-    "A separate approach for every stage and need, from infancy to later life",
-  ],
-};
-
 /** "Merhaba, ben Elif…" on Hakkımda, in her own words from her first blog post. Sanity overrides it. */
 export const STORY: Localized<string[]> = {
   tr: [
