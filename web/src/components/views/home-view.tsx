@@ -38,9 +38,6 @@ const COPY = {
     request: "Randevu talebi",
     requestText: "Formu doldurun, size dönüş yapayım",
     hello: "Merhaba, ben",
-    aboutText:
-      "Her danışanımın hayatı, alışkanlıkları ve hedefi farklı. Bu yüzden hazır listelerle değil; sizi dinleyerek, ölçerek ve sizinle birlikte kurduğumuz bir düzenle çalışıyorum.",
-    about: "Hakkımda",
     specialties: "Uzmanlık Alanlarım",
     specialtiesLead: "Her dönemin ve her ihtiyacın kendine özgü bir beslenme yaklaşımı var.",
     blog: "Blog",
@@ -56,9 +53,6 @@ const COPY = {
     request: "Appointment request",
     requestText: "Fill in the form and I'll get back to you",
     hello: "Hello, I'm",
-    aboutText:
-      "Every client's life, habits and goals are different. That's why I don't work with ready-made diet sheets: I listen, measure and build a routine together with you.",
-    about: "About me",
     specialties: "My specialties",
     specialtiesLead: "Every stage of life and every need calls for its own approach to nutrition.",
     blog: "Blog",
@@ -170,12 +164,26 @@ export async function HomeView({ locale }: { locale: Locale }) {
         }}
       />
 
-      {/* Hero: who she is and the two ways to reach her, beside her portrait. */}
+      {/* Hero: who she is and how she works, in one block, with the two ways to reach her
+          beside her portrait. Visitors who never scroll still meet her here. */}
       <section className="bg-sand">
         <Container className="grid items-center gap-10 pt-10 pb-24 sm:pt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:pt-16 lg:pb-32">
           <div>
-            <h1 className="text-display font-extrabold text-ink">{headline}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">{intro}</p>
+            <h1 className="text-display font-extrabold text-ink">
+              {t.hello} {PROFILE.name}
+            </h1>
+            <p className="mt-5 text-2xl leading-snug font-bold text-brand sm:text-3xl">{headline}</p>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">{intro}</p>
+            <ul className="mt-7 grid gap-3">
+              {FACTS[locale].map((fact) => (
+                <li key={fact} className="flex gap-3">
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand text-white">
+                    <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={3} />
+                  </span>
+                  <span className="text-ink">{fact}</span>
+                </li>
+              ))}
+            </ul>
             <div data-wa-cta className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <a href={wa} target="_blank" rel="noopener noreferrer">
@@ -205,7 +213,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
       </section>
 
       {/* Three ways in, overlapping the hero's lower edge. */}
-      <Section tone="ivory" className="pb-16 sm:pb-20 lg:pb-28">
+      <Section tone="ivory" className="pb-16 sm:pb-20 lg:pb-24">
         <Container className="relative -mt-14 lg:-mt-16">
           <ul className="grid gap-2 rounded-2xl bg-paper p-2 shadow-card sm:grid-cols-3">
             {quick.map(({ icon: Icon, title, text, href }) => (
@@ -225,38 +233,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
-
-          {/* About */}
-          <div className="mt-16 grid items-center gap-10 sm:mt-20 lg:mt-28 lg:grid-cols-2 lg:gap-16">
-            <Photo
-              image={settings?.aboutImage}
-              fallback={photo("aboutPortrait", locale)}
-              aspect={4 / 5}
-              sizes="(min-width: 1024px) 36rem, 92vw"
-              className="mx-auto w-full max-w-md lg:max-w-none"
-            />
-            <div>
-              <h2 className="text-headline font-bold">
-                {t.hello} {PROFILE.name}
-              </h2>
-              <p className="mt-5 text-lg leading-relaxed text-ink-soft">{t.aboutText}</p>
-              <ul className="mt-8 grid gap-3.5">
-                {FACTS[locale].map((fact) => (
-                  <li key={fact} className="flex gap-3">
-                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand text-white">
-                      <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={3} />
-                    </span>
-                    <span className="text-ink">{fact}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button asChild size="lg" variant="outline" className="mt-10">
-                <Link href={pagePath("about", locale)}>
-                  {t.about} <ArrowRightIcon />
-                </Link>
-              </Button>
-            </div>
-          </div>
         </Container>
       </Section>
 

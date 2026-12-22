@@ -141,17 +141,17 @@ export const FACTS: Localized<string[]> = {
   ],
 };
 
-/** "Merhaba, ben Elif…" on Hakkımda. */
+/** "Merhaba, ben Elif…" on Hakkımda, in her own words from her first blog post. Sanity overrides it. */
 export const STORY: Localized<string[]> = {
   tr: [
-    "Acıbadem Üniversitesi Beslenme ve Diyetetik bölümünden mezun oldum. Hastane polikliniklerinden özel bir diyetisyen kliniğine uzanan stajlarım boyunca, beslenmenin her insanda farklı bir hikâye olduğunu gördüm.",
-    "Bugün yetişkinlerden anne ve çocuklara, gebelik döneminden ileri yaşa kadar farklı ihtiyaçlarla çalışıyorum. Her süreç sizi dinlemekle başlıyor; ölçümleriniz, tahlilleriniz ve alışkanlıklarınız birlikte değerlendiriliyor.",
-    "Amacım kısa süreli bir diyet değil. Sevdiğiniz yemeklerle, gündelik hayatınıza uyan ve yıllarca sürdürebileceğiniz bir düzeni birlikte kurmak.",
+    "Mutfakta başlayan merakım beni Beslenme ve Diyetetik'e getirdi. Bir şeyi yalnızca öyle olduğu için kabul etmek bana hiç yetmedi; bugün de her önerinin nedenini güncel araştırmalarla sorguluyorum.",
+    "Bir insanın beslenmesini yalnızca tabağına bakarak anlayamazsınız. Bu yüzden önce sizi tanıyorum: işinizi, uykunuzu, stresinizi, vazgeçemediklerinizi. Programınızı hazır bir listeden değil, sıfırdan ve size göre yazıyorum.",
+    "Kontrol görüşmeleri hesap verme günü değil. Amacım, bir gün listeye ihtiyaç duymadan kendi tabağınızı kurabilmeniz.",
   ],
   en: [
-    "I graduated from the Department of Nutrition and Dietetics at Acıbadem University. During my internships, from hospital outpatient clinics to a private dietitian's practice, I saw that nutrition tells a different story for every person.",
-    "Today I work with a wide range of needs, from adults to mothers and children, and from pregnancy to later life. Every process starts with listening to you; your measurements, blood tests and habits are assessed together.",
-    "My aim isn't a short-term diet. It's to build, together, a routine with the food you love that fits your everyday life and that you can keep for years.",
+    "My curiosity started in the kitchen and led me to Nutrition and Dietetics. Accepting something just because that's how it is was never enough for me; I still question the reason behind every recommendation with current research.",
+    "You can't understand someone's nutrition just by looking at their plate. So I get to know you first: your work, your sleep, your stress, the things you can't give up. I write your programme from scratch, for you, not from a ready-made list.",
+    "Follow-up sessions aren't a day of reckoning. My aim is that one day you can build your own plate without needing a list.",
   ],
 };
 

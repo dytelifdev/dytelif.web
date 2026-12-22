@@ -8,7 +8,8 @@ import type { Locale, Localized } from "@/i18n/config";
 
 /**
  * Her diploma and certificates, as she supplied them (public/certificates, provenance beside
- * each file). Personal identifiers are removed from the images; never add them back.
+ * each file). Personal identifiers are removed from the images and the diploma number is
+ * blurred; never add them back.
  */
 export type Credential = {
   id: string;
@@ -40,8 +41,9 @@ const DIPLOMA: Source = {
   },
 };
 
-/** Newest first. */
-const CERTIFICATES: Source[] = [
+/** The diploma first, then the certificates newest first. */
+const CREDENTIALS: Source[] = [
+  DIPLOMA,
   {
     id: "iuc-butuncul-fonksiyonel",
     image: iuc,
@@ -122,10 +124,6 @@ const localize = (source: Source, locale: Locale): Credential => ({
   ...source.text[locale],
 });
 
-export function getDiploma(locale: Locale) {
-  return localize(DIPLOMA, locale);
-}
-
-export function getCertificates(locale: Locale) {
-  return CERTIFICATES.map((source) => localize(source, locale));
+export function getCredentials(locale: Locale) {
+  return CREDENTIALS.map((source) => localize(source, locale));
 }

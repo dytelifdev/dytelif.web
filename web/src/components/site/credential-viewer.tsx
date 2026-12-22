@@ -24,6 +24,7 @@ export function CredentialViewer({
   sizes,
   className,
   eager,
+  tabIndex,
 }: {
   image: StaticImageData;
   alt: string;
@@ -34,6 +35,8 @@ export function CredentialViewer({
   /** Size of the scan in the card; its proportions always come from the file. */
   className?: string;
   eager?: boolean;
+  /** -1 for a copy that only fills a scrolling loop, so keyboard users meet each document once. */
+  tabIndex?: number;
 }) {
   return (
     <Dialog>
@@ -45,6 +48,7 @@ export function CredentialViewer({
           className,
         )}
         style={{ aspectRatio: image.width / image.height }}
+        tabIndex={tabIndex}
       >
         <span className="relative block size-full">
           {/* The button is named by its label below; the full description is on the enlarged scan. */}

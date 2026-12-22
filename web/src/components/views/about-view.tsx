@@ -2,13 +2,14 @@ import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
+import { AutoScrollStrip } from "@/components/site/auto-scroll-strip";
 import { CredentialViewer, type ViewerLabels } from "@/components/site/credential-viewer";
 import { PageHero } from "@/components/site/page-hero";
 import { hasPartners, Partners } from "@/components/site/partners";
 import { Photo } from "@/components/site/photo";
 import { Container, Section, SectionHeader, tonesFromEnd, type Tone } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
-import { getCertificates, getDiploma } from "@/content/credentials";
+import { getCredentials } from "@/content/credentials";
 import { PRINCIPLES, STORY } from "@/content/general";
 import { loadOfferings } from "@/lib/offerings";
 import { type Locale, pickLocale } from "@/i18n/config";
@@ -32,10 +33,7 @@ const COPY = {
     principles: "Çalışma prensiplerim",
     whatIDo: "Neler yapıyorum?",
     whatIDoLead: "Her dönemin ve her ihtiyacın kendine özgü bir beslenme yaklaşımı var.",
-    diploma: "Diploma",
     certificates: "Sertifikalar",
-    certificatesLead: "Mezuniyetimden bu yana tamamladığım eğitimler.",
-    moments: "Kareler",
     viewer: { enlarge: "Belgeyi büyütün", close: "Kapat" },
   },
   en: {
@@ -47,10 +45,7 @@ const COPY = {
     principles: "How I work",
     whatIDo: "What I do",
     whatIDoLead: "Every stage of life and every need calls for its own approach to nutrition.",
-    diploma: "Diploma",
     certificates: "Certificates",
-    certificatesLead: "Courses I have completed since graduating.",
-    moments: "Moments",
     viewer: { enlarge: "Enlarge document", close: "Close" },
   },
 } as const;
@@ -78,10 +73,10 @@ export async function AboutView({ locale }: { locale: Locale }) {
   const [settings, contact, partners] = await Promise.all([getSettings(), getContact(), hasPartners()]);
   const studioStory = paragraphs(pickLocale(settings?.aboutIntro, locale));
   const story = studioStory.length > 0 ? studioStory : STORY[locale];
-  const diploma = getDiploma(locale);
-  const certificates = getCertificates(locale);
+  const credentials = getCredentials(locale);
+  // A short list is repeated so the loop always has enough documents to fill wide screens.
+  const slides = credentials.length < 6 ? [...credentials, ...credentials] : credentials;
   const specialties = await loadOfferings(locale, "specialty");
-  const moments = [photo("consultationNotes", locale), photo("clinicDesk", locale), photo("planPreparation", locale)];
 
   const bands: ((tone: Tone) => ReactNode)[] = [
     (tone) => (
@@ -134,72 +129,37 @@ export async function AboutView({ locale }: { locale: Locale }) {
       </Section>
     ),
     (tone) => (
-      <Section key="diploma" tone={tone} aria-labelledby="diploma" className="py-16 sm:py-20 lg:py-24">
-        <Container className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div>
-            <h2 id="diploma" className="text-headline font-bold">
-              {t.diploma}
-            </h2>
-            <p className="mt-5 text-xl leading-snug font-bold text-ink">{diploma.title}</p>
-            <p className="mt-2 text-lg leading-relaxed text-ink-soft">{diploma.issuer}</p>
-            <p className="tabular mt-3 font-semibold text-brass-ink">{diploma.detail}</p>
-          </div>
-          <div className="relative overflow-hidden rounded-2xl shadow-card">
-            <CredentialViewer
-              image={diploma.image}
-              alt={diploma.alt}
-              title={diploma.title}
-              description={`${diploma.issuer} · ${diploma.detail}`}
-              labels={labels}
-              sizes="(min-width: 1024px) 40rem, 92vw"
-            />
-          </div>
-        </Container>
-      </Section>
-    ),
-    (tone) => (
       <Section key="certificates" tone={tone} aria-labelledby="sertifikalar" className="py-16 sm:py-20 lg:py-24">
         <Container>
-          <SectionHeader id="sertifikalar" title={t.certificates} lead={t.certificatesLead} />
-          {/* Scans share one height beside their text, so upright and landscape sheets line up. */}
-          <ul className="grid gap-5 lg:grid-cols-2 lg:gap-6">
-            {certificates.map((item) => (
-              <li
-                key={item.id}
-                className="relative flex flex-col overflow-hidden rounded-2xl bg-paper shadow-card transition-shadow duration-300 hover:shadow-lift sm:flex-row"
-              >
-                <CredentialViewer
-                  image={item.image}
-                  alt={item.alt}
-                  title={item.title}
-                  description={`${item.issuer} · ${item.detail}`}
-                  labels={labels}
-                  sizes="(min-width: 640px) 22rem, 92vw"
-                  className="sm:h-60 sm:w-auto sm:shrink-0"
-                />
-                <div className="min-w-0 flex-1 p-5 sm:self-center sm:p-6">
-                  <h3 className="leading-snug font-bold text-ink">{item.title}</h3>
-                  <p className="mt-1.5 text-[0.9375rem] leading-snug text-ink-soft">{item.issuer}</p>
-                  <p className="tabular mt-2 text-sm font-semibold text-brass-ink">{item.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <SectionHeader id="sertifikalar" title={t.certificates} className="mb-0 lg:mb-0" />
         </Container>
-      </Section>
-    ),
-    (tone) => (
-      <Section key="moments" tone={tone} aria-labelledby="kareler" className="py-16 sm:py-20 lg:py-24">
-        <Container>
-          <SectionHeader id="kareler" title={t.moments} />
-          <ul className="grid grid-cols-3 gap-3 sm:gap-6">
-            {moments.map((moment) => (
-              <li key={moment.src.src}>
-                <Photo fallback={moment} aspect={4 / 5} sizes="(min-width: 1024px) 25rem, 31vw" />
-              </li>
-            ))}
-          </ul>
-        </Container>
+        {/* Documents only, on a strip that keeps flowing like the collaborations band. Every scan
+            shares one height, so upright and landscape sheets line up; each opens full size. */}
+        <div className="mx-auto max-w-384">
+          <AutoScrollStrip label={t.certificates} roleDescription={ui(locale).scrollingStrip}>
+            {slides.map((item, i) => {
+              const duplicate = i >= credentials.length;
+              const ratio = item.image.width / item.image.height;
+              const width = (rem: number) => `${(rem * ratio).toFixed(1)}rem`;
+              return (
+                <li key={`${item.id}-${i}`} className="flex-none py-1 pl-5" aria-hidden={duplicate || undefined}>
+                  <div className="relative overflow-hidden rounded-2xl bg-paper shadow-card">
+                    <CredentialViewer
+                      image={item.image}
+                      alt={item.alt}
+                      title={item.title}
+                      description={`${item.issuer} · ${item.detail}`}
+                      labels={labels}
+                      sizes={`(min-width: 1024px) ${width(18)}, (min-width: 640px) ${width(16)}, ${width(13)}`}
+                      tabIndex={duplicate ? -1 : undefined}
+                      className="h-52 w-auto sm:h-64 lg:h-72"
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </AutoScrollStrip>
+        </div>
       </Section>
     ),
     ...(partners ? [(tone: Tone) => <Partners key="partners" locale={locale} tone={tone} />] : []),
