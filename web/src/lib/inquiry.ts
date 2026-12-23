@@ -23,8 +23,8 @@ const MESSAGES = {
     consent: "Gönderebilmek için onay kutusunu işaretleyin.",
     messageShort: "Mesajınız en az 10 karakter olmalı.",
     messageLong: "Mesaj en fazla 1500 karakter olabilir.",
-    service: "Bir hizmet seçin.",
-    format: "Görüşme şeklini seçin.",
+    specialty: "Talep ettiğiniz danışmanlığı seçin.",
+    service: "Talep ettiğiniz hizmeti seçin.",
     channel: "Size nasıl dönelim?",
     noteLong: "Not en fazla 800 karakter olabilir.",
   },
@@ -40,8 +40,8 @@ const MESSAGES = {
     consent: "Tick the box to send the form.",
     messageShort: "Your message needs at least 10 characters.",
     messageLong: "Your message can be at most 1500 characters.",
-    service: "Choose a specialty or service.",
-    format: "Choose how you would like to meet.",
+    specialty: "Choose the consultation you are requesting.",
+    service: "Choose the service you are requesting.",
     channel: "How should I get back to you?",
     noteLong: "The note can be at most 800 characters.",
   },
@@ -83,9 +83,10 @@ function buildSchemas(locale: Locale) {
   const appointment = z.object({
     kind: z.literal("appointment"),
     ...shared,
-    /** An offering id (its Turkish slug), NOT_SURE_SERVICE, or an older free-text title. */
+    /** A specialty id (its Turkish slug) or NOT_SURE_SPECIALTY. */
+    specialty: z.string().trim().min(1, m.specialty).max(100),
+    /** A service id (its Turkish slug), ANY_SERVICE, or an older free-text title. */
     service: z.string().trim().min(1, m.service).max(100),
-    format: z.enum(["yuz-yuze", "online", "farketmez"], { error: m.format }),
     preferredChannel: z.enum(["whatsapp", "telefon", "eposta"], { error: m.channel }),
     message: z.string().trim().max(800, m.noteLong),
   });
@@ -107,13 +108,7 @@ export const inquirySchema = z.discriminatedUnion("kind", [contactSchema, appoin
 export type ContactInput = z.input<typeof contactSchema>;
 export type AppointmentInput = z.input<typeof appointmentSchema>;
 export type Inquiry = z.output<typeof inquirySchema>;
-export type MeetingFormat = AppointmentInput["format"];
 export type ReplyChannel = AppointmentInput["preferredChannel"];
-
-export const FORMAT_OPTIONS: Localized<Record<MeetingFormat, string>> = {
-  tr: { "yuz-yuze": "Yüz yüze (Nilüfer, Bursa)", online: "Online", farketmez: "Fark etmez" },
-  en: { "yuz-yuze": "In person (Nilüfer, Bursa)", online: "Online", farketmez: "No preference" },
-};
 
 export const CHANNEL_OPTIONS: Localized<Record<ReplyChannel, string>> = {
   tr: { whatsapp: "WhatsApp", telefon: "Telefon", eposta: "E-posta" },
@@ -121,9 +116,12 @@ export const CHANNEL_OPTIONS: Localized<Record<ReplyChannel, string>> = {
 };
 
 /** Turkish labels, for the e-mail the dietitian reads. */
-export const FORMAT_LABELS = FORMAT_OPTIONS.tr;
 export const PREFERRED_CHANNELS = CHANNEL_OPTIONS.tr;
 
-/** Select value for a visitor who has not chosen yet. */
-export const NOT_SURE_SERVICE = "karar-vermedim";
+/** Last option of "Talep edilen danışmanlık", for a visitor who has not chosen a topic yet. */
+export const NOT_SURE_SPECIALTY = "karar-vermedim";
 export const NOT_SURE_LABEL: Localized<string> = { tr: "Henüz karar vermedim", en: "I haven't decided yet" };
+
+/** Last option of "Talep edilen hizmet", for a visitor with no preference between the services. */
+export const ANY_SERVICE = "farketmez";
+export const ANY_SERVICE_LABEL: Localized<string> = { tr: "Fark etmez", en: "No preference" };

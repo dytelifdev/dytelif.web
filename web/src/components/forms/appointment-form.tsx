@@ -18,13 +18,13 @@ import {
 } from "@/components/ui/select";
 import type { Locale } from "@/i18n/config";
 import {
+  ANY_SERVICE,
+  ANY_SERVICE_LABEL,
   CHANNEL_OPTIONS,
-  FORMAT_OPTIONS,
   inquirySchemas,
   NOT_SURE_LABEL,
-  NOT_SURE_SERVICE,
+  NOT_SURE_SPECIALTY,
   type AppointmentInput,
-  type MeetingFormat,
 } from "@/lib/inquiry";
 import { formCopy } from "./copy";
 import { ConsentLabel, FormFooter, Honeypot, MessageField, RequiredMark, SentNotice, TextField } from "./form-parts";
@@ -35,8 +35,8 @@ const defaults: AppointmentInput = {
   name: "",
   email: "",
   phone: "",
+  specialty: "",
   service: "",
-  format: "farketmez",
   preferredChannel: "whatsapp",
   message: "",
   consent: false,
@@ -47,12 +47,6 @@ type AppointmentOutput = z.output<ReturnType<typeof inquirySchemas>["appointment
 
 /** One select option: the offering id as value, its title in the page's language as label. */
 export type ServiceOption = { value: string; label: string };
-
-/** A service that already says how you meet fills in the format as well. */
-const FORMAT_FOR: Record<string, MeetingFormat> = {
-  "yuz-yuze-danismanlik": "yuz-yuze",
-  "online-beslenme-danismanligi": "online",
-};
 
 function Choices<T extends string>({
   id,
@@ -87,6 +81,59 @@ function Choices<T extends string>({
   );
 }
 
+/** A required select; `group` names the list inside the menu. */
+function OptionSelect({
+  id,
+  label,
+  placeholder,
+  group,
+  options,
+  value,
+  onChange,
+  onBlur,
+  error,
+}: {
+  id: string;
+  label: string;
+  placeholder: string;
+  group?: string;
+  options: ServiceOption[];
+  value: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+  error?: { message?: string };
+}) {
+  const items = options.map((option) => (
+    <SelectItem key={option.value} value={option.value}>
+      {option.label}
+    </SelectItem>
+  ));
+  return (
+    <Field data-invalid={!!error}>
+      <FieldLabel htmlFor={id}>
+        {label}
+        <RequiredMark />
+      </FieldLabel>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger id={id} aria-required className="w-full" aria-invalid={!!error} onBlur={onBlur}>
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {group ? (
+            <SelectGroup>
+              <SelectLabel>{group}</SelectLabel>
+              {items}
+            </SelectGroup>
+          ) : (
+            items
+          )}
+        </SelectContent>
+      </Select>
+      <FieldError errors={[error]} />
+    </Field>
+  );
+}
+
 /** Appointment *request*: emails the dietitian, who confirms a time personally. */
 export function AppointmentForm({
   locale,
@@ -106,14 +153,14 @@ export function AppointmentForm({
   });
   const { errors, isSubmitting } = form.formState;
 
-  // A specialty or service page links here with ?hizmet=<id> (or ?service=<id>); preselect it.
+  // A specialty or service page links here with ?hizmet=<id> (or ?service=<id>); preselect it
+  // in its own select.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("hizmet") ?? params.get("service");
-    if (!requested || ![...specialties, ...services].some((option) => option.value === requested)) return;
-    form.setValue("service", requested);
-    const format = FORMAT_FOR[requested];
-    if (format) form.setValue("format", format);
+    if (!requested) return;
+    if (specialties.some((option) => option.value === requested)) form.setValue("specialty", requested);
+    else if (services.some((option) => option.value === requested)) form.setValue("service", requested);
   }, [form, specialties, services]);
 
   if (sent) {
@@ -126,12 +173,6 @@ export function AppointmentForm({
       />
     );
   }
-
-  const groups = [
-    { label: t.specialtiesGroup, options: specialties },
-    { label: t.servicesGroup, options: services },
-    { label: t.otherGroup, options: [{ value: NOT_SURE_SERVICE, label: NOT_SURE_LABEL[locale] }] },
-  ];
 
   return (
     <form
@@ -180,59 +221,33 @@ export function AppointmentForm({
         </div>
         <Controller
           control={form.control}
-          name="service"
+          name="specialty"
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="appt-service">
-                {t.service}
-                <RequiredMark />
-              </FieldLabel>
-              <Select
-                value={field.value}
-                onValueChange={(value) => {
-                  field.onChange(value);
-                  const format = FORMAT_FOR[value];
-                  if (format) form.setValue("format", format);
-                }}
-              >
-                <SelectTrigger
-                  id="appt-service"
-                  aria-required
-                  className="w-full"
-                  aria-invalid={fieldState.invalid}
-                  onBlur={field.onBlur}
-                >
-                  <SelectValue placeholder={t.servicePlaceholder} />
-                </SelectTrigger>
-                <SelectContent>
-                  {groups.map((group) =>
-                    group.options.length > 0 ? (
-                      <SelectGroup key={group.label}>
-                        <SelectLabel>{group.label}</SelectLabel>
-                        {group.options.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    ) : null,
-                  )}
-                </SelectContent>
-              </Select>
-              <FieldError errors={[fieldState.error]} />
-            </Field>
+            <OptionSelect
+              id="appt-specialty"
+              label={t.specialty}
+              placeholder={t.specialtyPlaceholder}
+              group={t.specialtyGroup}
+              options={[...specialties, { value: NOT_SURE_SPECIALTY, label: NOT_SURE_LABEL[locale] }]}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error}
+            />
           )}
         />
         <Controller
           control={form.control}
-          name="format"
+          name="service"
           render={({ field, fieldState }) => (
-            <Choices
-              id="appt-format"
-              legend={t.format}
-              options={FORMAT_OPTIONS[locale]}
+            <OptionSelect
+              id="appt-service"
+              label={t.service}
+              placeholder={t.servicePlaceholder}
+              options={[...services, { value: ANY_SERVICE, label: ANY_SERVICE_LABEL[locale] }]}
               value={field.value}
               onChange={field.onChange}
+              onBlur={field.onBlur}
               error={fieldState.error}
             />
           )}

@@ -20,7 +20,7 @@ const COPY = {
     title: "Randevu talebi",
     description:
       "Yüz yüze (Nilüfer, Bursa) ya da online beslenme danışmanlığı için randevu talebi gönderin; size dönüş yapılarak uygun zaman birlikte belirlenir.",
-    lead: "Bu form bir talep formudur; gönderdiğinizde randevu henüz kesinleşmez. Size dönüp uygun zamanı birlikte belirlediğimizde kesinleşir.",
+    lead: "Bu form bir talep formudur; gönderdiğinizde randevu hemen kesinleşmez. Randevu için size dönüş sağlanacaktır.",
     formSection: "Randevu talep formu",
     form: "Talep formu",
     steps: "Nasıl ilerler?",
@@ -34,7 +34,7 @@ const COPY = {
     title: "Appointment request",
     description:
       "Send a request for nutrition counselling in person (Nilüfer, Bursa) or online; I'll get back to you and we'll find a time together.",
-    lead: "This form is a request: sending it doesn't confirm an appointment yet. It's confirmed once I get back to you and we agree on a time.",
+    lead: "This form is a request: sending it doesn't confirm an appointment right away. You'll be contacted to arrange your appointment.",
     formSection: "Appointment request form",
     form: "Request form",
     steps: "What happens next?",

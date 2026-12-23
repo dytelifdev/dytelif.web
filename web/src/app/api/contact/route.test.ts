@@ -29,8 +29,8 @@ const appointment = {
   phone: "0533 016 72 78",
   consent: true,
   website: "",
+  specialty: "yetiskin-beslenmesi",
   service: "Yetişkin beslenme danışmanlığı",
-  format: "online",
   preferredChannel: "whatsapp",
   message: "",
   turnstileToken: "token-from-widget",
@@ -194,9 +194,17 @@ describe("POST /api/contact: e-mail", () => {
 
   it("names a chosen specialty by its Turkish title", async () => {
     const POST = await loadRoute();
-    await POST(request({ ...appointment, service: "gebelik-donemi-beslenmesi" }));
+    await POST(request({ ...appointment, specialty: "gebelik-donemi-beslenmesi" }));
     const mail = send.mock.calls[0][0];
-    expect(mail.text).toContain("Hizmet: Gebelik ve Emzirme Döneminde Beslenme");
+    expect(mail.text).toContain("Talep edilen danışmanlık: Gebelik ve Emzirme Döneminde Beslenme");
+  });
+
+  it("names the no-choice options in Turkish", async () => {
+    const POST = await loadRoute();
+    await POST(request({ ...appointment, specialty: "karar-vermedim", service: "farketmez" }));
+    const mail = send.mock.calls[0][0];
+    expect(mail.text).toContain("Talep edilen danışmanlık: Henüz karar vermedim");
+    expect(mail.text).toContain("Talep edilen hizmet: Fark etmez");
   });
 
   it("answers an English visitor in English and marks the e-mail", async () => {
@@ -206,7 +214,7 @@ describe("POST /api/contact: e-mail", () => {
     expect((await res.json()).message).toMatch(/^Your message has been sent/);
     const mail = send.mock.calls[0][0];
     expect(mail.subject).toBe("[EN] Randevu talebi: Ayşe Yılmaz");
-    expect(mail.text).toContain("Hizmet: Online Danışmanlık");
+    expect(mail.text).toContain("Talep edilen hizmet: Online Danışmanlık");
   });
 
   it("keeps the subject on one line and escapes HTML", async () => {

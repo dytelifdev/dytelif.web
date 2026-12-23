@@ -2,10 +2,11 @@ import { Resend } from "resend";
 import { offeringTitleTr } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
 import {
-  FORMAT_LABELS,
+  ANY_SERVICE,
+  ANY_SERVICE_LABEL,
   inquirySchema,
   NOT_SURE_LABEL,
-  NOT_SURE_SERVICE,
+  NOT_SURE_SPECIALTY,
   PREFERRED_CHANNELS,
   type Inquiry,
 } from "@/lib/inquiry";
@@ -49,8 +50,9 @@ function reply(status: number, message: string) {
 }
 
 /** The chosen offering in Turkish; older free-text values pass through unchanged. */
-function serviceLabel(value: string) {
-  if (value === NOT_SURE_SERVICE) return NOT_SURE_LABEL.tr;
+function offeringLabel(value: string) {
+  if (value === NOT_SURE_SPECIALTY) return NOT_SURE_LABEL.tr;
+  if (value === ANY_SERVICE) return ANY_SERVICE_LABEL.tr;
   return offeringTitleTr(value) ?? value;
 }
 
@@ -101,8 +103,8 @@ function composeEmail(data: Inquiry, locale: Locale) {
   if (locale === "en") rows.push(["Dil", "İngilizce sayfadan gönderildi"]);
   if (data.kind === "appointment") {
     rows.push(
-      ["Hizmet", serviceLabel(data.service)],
-      ["Görüşme şekli", FORMAT_LABELS[data.format]],
+      ["Talep edilen danışmanlık", offeringLabel(data.specialty)],
+      ["Talep edilen hizmet", offeringLabel(data.service)],
       ["Dönüş tercihi", PREFERRED_CHANNELS[data.preferredChannel]],
     );
   }

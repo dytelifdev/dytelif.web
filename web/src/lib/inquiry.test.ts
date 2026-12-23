@@ -18,8 +18,8 @@ const appointment = {
   phone: "+90 533 016 72 78",
   consent: true,
   website: "",
+  specialty: "yetiskin-beslenmesi",
   service: "Yetişkin beslenme danışmanlığı",
-  format: "online",
   preferredChannel: "whatsapp",
   message: "",
 } as const;
@@ -76,9 +76,9 @@ describe("appointment request schema", () => {
     expect(inquirySchema.safeParse(appointment).success).toBe(true);
   });
 
-  it("requires a service, a meeting format and a reply channel", () => {
+  it("requires a consultation, a service and a reply channel", () => {
+    expect(issuePaths({ ...appointment, specialty: "" })).toContain("specialty");
     expect(issuePaths({ ...appointment, service: "" })).toContain("service");
-    expect(issuePaths({ ...appointment, format: "telefonla" })).toContain("format");
     expect(issuePaths({ ...appointment, preferredChannel: "sms" })).toContain("preferredChannel");
   });
 
