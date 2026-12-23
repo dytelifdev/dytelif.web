@@ -14,7 +14,7 @@ import { Process } from "@/components/site/process";
 import { Container, Section } from "@/components/site/section";
 import { TermRows } from "@/components/site/term-rows";
 import { Button } from "@/components/ui/button";
-import { INCLUDED } from "@/content/general";
+import { SERVICES_LEAD } from "@/content/general";
 import { type Offering, paragraphs } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
 import {
@@ -51,7 +51,6 @@ const COPY = {
       title: "Hizmetler",
       description:
         "Yüz yüze danışmanlık, online danışmanlık ve vücut analizi: Nilüfer, Bursa'da yüz yüze, Türkiye'nin her yerinden online.",
-      lead: "Yüz yüze ya da online; ölçümden takibe kadar aynı özen, aynı süreç.",
       list: "Hizmet listesi",
       others: "Diğer hizmetler",
       faq: "Bu hizmetle ilgili sorular",
@@ -68,7 +67,7 @@ const COPY = {
     preparation: "Ölçüm öncesi nelere dikkat etmelisiniz?",
     inPerson: "Yüz yüze",
     online: "Online",
-    onlineText: "Türkiye'nin her yerinden görüntülü görüşme",
+    onlineText: "WhatsApp, Zoom, Google Meet",
     asideTitle: "Ön görüşme için",
     asideText: "Talep bırakın ya da sorunuzu WhatsApp'tan sorun.",
     measurementAsideTitle: "Ölçüm randevusu için",
@@ -78,7 +77,6 @@ const COPY = {
     bodyAnalysisType: "Vücut analizi ve ölçüm",
     country: "Türkiye",
     notFound: "Sayfa bulunamadı",
-    process: "Uzmanlık Alanlarım",
   },
   en: {
     specialty: {
@@ -94,7 +92,6 @@ const COPY = {
       title: "Services",
       description:
         "In-person consultations, online consultations and body composition analysis: in person in Nilüfer, Bursa, and online from anywhere in Türkiye.",
-      lead: "In person or online: the same care and the same process, from measurement to follow-up.",
       list: "List of services",
       others: "Other services",
       faq: "Questions about this service",
@@ -111,7 +108,7 @@ const COPY = {
     preparation: "How should you prepare for the measurement?",
     inPerson: "In person",
     online: "Online",
-    onlineText: "Video sessions from anywhere in Türkiye",
+    onlineText: "WhatsApp, Zoom, Google Meet",
     asideTitle: "For a first consultation",
     asideText: "Leave a request, or ask your question on WhatsApp.",
     measurementAsideTitle: "For a measurement appointment",
@@ -121,7 +118,6 @@ const COPY = {
     bodyAnalysisType: "Body analysis and measurement",
     country: "Türkiye",
     notFound: "Page not found",
-    process: "My specialties",
   },
 } as const;
 
@@ -201,7 +197,7 @@ export async function SpecialtiesView({ locale }: { locale: Locale }) {
   );
 }
 
-/** /hizmetler: the three ways to work together, the process, and what every session includes. */
+/** /hizmetler: the three ways to work together and the process. */
 export async function ServicesView({ locale }: { locale: Locale }) {
   const t = COPY[locale];
   const items = await loadOfferings(locale, "service");
@@ -211,7 +207,7 @@ export async function ServicesView({ locale }: { locale: Locale }) {
       <PageHero
         locale={locale}
         title={t.service.title}
-        lead={t.service.lead}
+        lead={SERVICES_LEAD[locale]}
         crumbs={[{ href: pagePath("services", locale), label: t.service.title }]}
       >
         <Button asChild size="lg" variant="white">
@@ -223,15 +219,9 @@ export async function ServicesView({ locale }: { locale: Locale }) {
           <OfferingGrid items={items} locale={locale} headingLevel="h2" eagerFirst={3} />
         </Container>
       </Section>
-      <Process locale={locale} secondary={{ href: pagePath("specialties", locale), label: t.process }} />
-      <Section tone="ivory" aria-labelledby="gorusmede-neler-var" className="py-16 sm:py-20 lg:py-24">
-        <Container className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
-          <h2 id="gorusmede-neler-var" className="text-headline font-bold">
-            {t.included}
-          </h2>
-          <IncludedList items={INCLUDED[locale]} />
-        </Container>
-      </Section>
+      {/* The last band on the page: ivory room below it, so the footer's contact box sits on the
+          ivory seam as on every other page instead of running into the green. */}
+      <Process locale={locale} className="mb-16 sm:mb-20 lg:mb-24" />
     </>
   );
 }
@@ -355,7 +345,7 @@ async function OfferingDetail({
       <PageHero
         locale={locale}
         title={offering.title}
-        lead={offering.summary}
+        lead={offering.heroLead ? offering.summary : undefined}
         crumbs={[
           { href: index, label: t[kind].title },
           { href: offering.href, label: offering.title },

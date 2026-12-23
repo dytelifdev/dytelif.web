@@ -37,8 +37,8 @@ export const partner = defineType({
     }),
     defineField({
       name: "area",
-      title: "Semt",
-      description: "İsteğe bağlı, ör. Özlüce.",
+      title: "Semt / İl",
+      description: "Sitede kurumun altında görünür; Semt/İl biçiminde yazın, ör. Balat/Bursa.",
       type: "string",
       validation: (rule) => rule.max(40),
     }),

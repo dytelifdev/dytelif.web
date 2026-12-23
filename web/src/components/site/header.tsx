@@ -32,7 +32,7 @@ export async function Header({ locale }: { locale: Locale }) {
             <SocialLinks socials={contact.socials} locale={locale} variant="bare" className="-ml-3" />
             <a href={contact.mapsUrl} target="_blank" rel="noopener noreferrer" className={barLink}>
               <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
-              {contact.location} · Online
+              {contact.location}
             </a>
           </div>
           <ul className="ml-auto flex items-center gap-1 sm:gap-3">

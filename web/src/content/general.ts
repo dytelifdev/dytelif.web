@@ -13,7 +13,7 @@ export const SITE_COPY: Localized<{ description: string; headline: string; intro
       "Diyetisyen Elif Sude Özkan ile kişiye özel beslenme danışmanlığı: Nilüfer, Bursa'da yüz yüze, Türkiye'nin her yerinden online. Ölçümle başlayan, takiple kalıcı olan programlar.",
     headline: "Beslenmenizi hayatınıza göre tasarlayalım.",
     intro:
-      "Ölçümle başlayan, size özel kurulan ve düzenli takiple alışkanlığa dönüşen bir beslenme danışmanlığı. Nilüfer'de yüz yüze ya da Türkiye'nin her yerinden online.",
+      "Ölçümle başlayan, size özel kurulan ve düzenli takiple alışkanlığa dönüşen yüz yüze ya da online beslenme danışmanlığı…",
     titleSuffix: "Diyetisyen, Nilüfer Bursa",
   },
   en: {
@@ -21,9 +21,15 @@ export const SITE_COPY: Localized<{ description: string; headline: string; intro
       "Personal nutrition counselling with dietitian Elif Sude Özkan: in person in Nilüfer, Bursa, and online from anywhere in Türkiye. Programmes that start with measurements and last through follow-up.",
     headline: "Let's design your nutrition around your life.",
     intro:
-      "Nutrition counselling that starts with measurements, is built around you and becomes habit through regular follow-up. In person in Nilüfer, or online from anywhere in Türkiye.",
+      "In-person or online nutrition counselling that starts with measurements, is built around you and becomes habit through regular follow-up…",
     titleSuffix: "Dietitian in Nilüfer, Bursa",
   },
+};
+
+/** The line under "Hizmetler": the home page section and the /hizmetler page say the same. */
+export const SERVICES_LEAD: Localized<string> = {
+  tr: "Yüz yüze ya da online; ölçümden takibe kadar aynı özen…",
+  en: "In person or online: the same care from measurement to follow-up…",
 };
 
 /** How a consultation unfolds, in the order it happens (from the CV's practice notes). */
@@ -31,28 +37,33 @@ export const PROCESS: Localized<Term[]> = {
   tr: [
     {
       term: "Ön görüşme",
-      detail: "Beslenme alışkanlıklarınızı ve geçmişinizi konuşuruz; boy, kilo ve çevre ölçümleri alınır.",
+      detail: "Beslenme alışkanlıklarınız ve geçmişiniz konuşulur, boy, kilo ve çevre ölçümleri alınır.",
     },
-    { term: "Değerlendirme", detail: "Kan tahlili ve vücut analizi sonuçlarınızı birlikte yorumlarız." },
+    { term: "Değerlendirme", detail: "Kan tahlili ve vücut analizi sonuçlarınız birlikte yorumlanır." },
     {
       term: "Kişiye özgü plan",
-      detail: "Yaşamınıza, yaş döneminize ve varsa sağlık durumunuza göre uygulanabilir bir program hazırlanır.",
+      detail: "Yaşamınıza, yaşınıza ve sağlık durumunuza göre size özel bir program hazırlanır.",
     },
-    { term: "Düzenli takip", detail: "Görüşmelerle plan güncellenir; kalıcı alışkanlıklar adım adım oturur." },
+    {
+      term: "Düzenli takip",
+      detail: "Görüşmelerde plan güncellenir, ölçümler tekrarlanır ve adım adım beslenme alışkanlığı oluşturulur.",
+    },
   ],
   en: [
     {
       term: "First consultation",
-      detail: "We talk about your eating habits and history; height, weight and circumference measurements are taken.",
+      detail:
+        "Your eating habits and history are discussed, and height, weight and circumference measurements are taken.",
     },
-    { term: "Assessment", detail: "We interpret your blood test and body composition results together." },
+    { term: "Assessment", detail: "Your blood test and body composition results are interpreted together." },
     {
       term: "Personal plan",
-      detail: "A practical programme is prepared to suit your life, your stage of life and any health conditions.",
+      detail: "A programme made for you is prepared to suit your life, your age and your health.",
     },
     {
       term: "Regular follow-up",
-      detail: "The plan is updated at each session; lasting habits settle in step by step.",
+      detail:
+        "At each session the plan is updated, measurements are repeated and eating habits are built step by step.",
     },
   ],
 };
@@ -90,6 +101,11 @@ export const DEFAULT_FAQS: Localized<FaqItem[]> = {
       answer:
         "Görüntülü görüşmeyle. Ön değerlendirme, kişiye özgü plan ve düzenli takip yüz yüze görüşmeyle aynı şekilde ilerler.",
     },
+    {
+      question: "Görüşmede neler var?",
+      answer:
+        "Beslenme alışkanlıklarınızın ve sağlık geçmişinizin konuşulduğu ön görüşme; boy, kilo ve çevre ölçümleri; kan tahlili ve vücut analizi sonuçlarının birlikte yorumlanması; yaşamınıza ve sağlık durumunuza uygun, kişiye özgü program ve düzenli takip görüşmeleriyle planın güncellenmesi.",
+    },
   ],
   en: [
     {
@@ -121,6 +137,11 @@ export const DEFAULT_FAQS: Localized<FaqItem[]> = {
       question: "How does an online session work?",
       answer:
         "By video call. The first assessment, personal plan and regular follow-up work the same way as in person.",
+    },
+    {
+      question: "What does a consultation include?",
+      answer:
+        "A first consultation about your eating habits and health history; height, weight and circumference measurements; blood test and body composition results interpreted together; a personal programme suited to your life and health; and plan updates at regular follow-up sessions.",
     },
   ],
 };
@@ -164,24 +185,6 @@ export const PRINCIPLES: Localized<{ title: string; text: string }[]> = {
       title: "Sustainable",
       text: "Small, lasting steps instead of bans. We update the plan together at every session.",
     },
-  ],
-};
-
-/** What every consultation includes, from the CV's practice notes; true for each specialty and service. */
-export const INCLUDED: Localized<string[]> = {
-  tr: [
-    "Beslenme alışkanlıklarınızın ve sağlık geçmişinizin konuşulduğu ön görüşme",
-    "Boy, kilo ve çevre ölçümleri",
-    "Kan tahlili ve vücut analizi sonuçlarının birlikte yorumlanması",
-    "Yaşamınıza ve sağlık durumunuza uygun, kişiye özgü program",
-    "Düzenli takip görüşmeleriyle planın güncellenmesi",
-  ],
-  en: [
-    "A first consultation about your eating habits and health history",
-    "Height, weight and circumference measurements",
-    "Blood test and body composition results interpreted together",
-    "A personal programme suited to your life and health",
-    "Plan updates at regular follow-up sessions",
   ],
 };
 

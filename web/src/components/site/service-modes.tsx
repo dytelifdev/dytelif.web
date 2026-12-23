@@ -2,6 +2,7 @@ import { ArrowRightIcon, CheckIcon, MapPinIcon, RulerIcon, VideoIcon } from "luc
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { Button } from "@/components/ui/button";
+import { SERVICES_LEAD } from "@/content/general";
 import { loadOfferings } from "@/lib/offerings";
 import type { Locale } from "@/i18n/config";
 import { pagePath, type OfferingId } from "@/i18n/routes";
@@ -12,12 +13,10 @@ import { Container, Section, SectionHeader, type Tone } from "./section";
 const COPY = {
   tr: {
     title: "Hizmetler",
-    lead: "Yüz yüze ya da online; ölçümden takibe kadar aynı özen, aynı süreç.",
     all: "Tüm hizmetler",
   },
   en: {
     title: "Services",
-    lead: "In person or online: the same care and the same process, from measurement to follow-up.",
     all: "All services",
   },
 } as const;
@@ -87,7 +86,7 @@ export async function ServiceModes({ locale, tone = "ivory" }: { locale: Locale;
         <SectionHeader
           id="hizmet-turleri"
           title={t.title}
-          lead={t.lead}
+          lead={SERVICES_LEAD[locale]}
           actionClassName="max-md:hidden"
           action={
             <Button asChild variant="outline">

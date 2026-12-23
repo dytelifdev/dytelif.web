@@ -78,6 +78,8 @@ type OfferingSource = {
   thumb?: StaticImageData;
   /** A taller photograph for the page's own opening band. */
   hero?: { photo: PhotoKey; aspect: number };
+  /** false: the opening band shows no short description under the title (cards still do). */
+  heroLead?: boolean;
   /** Shown in the home page's six-card selection. */
   featured?: boolean;
   text: Localized<OfferingText>;
@@ -1047,13 +1049,14 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
   "yuz-yuze-danismanlik": {
     image: "consultation",
     thumb: inPersonThumb,
+    heroLead: false,
     text: {
       tr: {
         title: "Yüz Yüze Danışmanlık",
         summary:
           "Nilüfer'deki danışmanlık ofisinde birebir görüşme: ölçüm, vücut analizi, değerlendirme ve size özel plan aynı masada.",
         intro:
-          "Yüz yüze görüşmede sizi yakından tanıyor, ölçümlerinizi alıyor ve beslenme planınızı birlikte kuruyoruz. Vücut analizi gibi cihaz gerektiren ölçümler aynı görüşmede yapılır; böylece başlangıç noktanızı ilk günden net bir şekilde görürsünüz.\n\nTakip görüşmeleri de aynı adreste devam eder. Her görüşmede ölçümlerinizi tekrarlıyor, değişimi grafiklerle izliyor ve planınızı ihtiyacınıza göre güncelliyoruz.",
+          "Yüz yüze görüşmede sizi yakından tanıyor, ölçümlerinizi alıyor ve beslenme planınızı birlikte oluşturuyoruz. Vücut analizi gibi cihaz gerektiren ölçümleri aynı görüşmede yapıyor, böylece başlangıç noktanızı ilk günden net bir şekilde görmenizi sağlıyorum.\n\nTakip görüşmeleri de aynı adreste devam eder. Her görüşmede ölçümlerinizi tekrarlıyor, değişimi grafiklerle izliyor ve planınızı ihtiyacınıza göre güncelliyoruz.",
         audience: [
           "Bursa'da ya da yakınında yaşayanlar",
           "Birebir, aynı masada görüşmeyi tercih edenler",
@@ -1111,7 +1114,7 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
         summary:
           "One-to-one sessions at the practice in Nilüfer: measurements, body composition analysis, assessment and your personal plan, all at the same table.",
         intro:
-          "In an in-person session I get to know you closely, take your measurements and we build your nutrition plan together. Measurements that need a device, such as body composition analysis, are done in the same session, so you see your starting point clearly from day one.\n\nFollow-up sessions continue at the same address. At each one we repeat your measurements, follow the change on charts and update your plan to your needs.",
+          "In an in-person session I get to know you closely, take your measurements and we create your nutrition plan together. I take measurements that need a device, such as body composition analysis, in the same session, so you can see your starting point clearly from day one.\n\nFollow-up sessions continue at the same address. At each one we repeat your measurements, follow the change on charts and update your plan to your needs.",
         audience: [
           "People living in or near Bursa",
           "People who prefer to meet face to face",
@@ -1475,6 +1478,8 @@ export type Offering = OfferingText & {
   image: LocalPhoto;
   thumb: LocalPhoto;
   hero: LocalPhoto & { aspect: number };
+  /** Whether the opening band shows the summary under the title. */
+  heroLead: boolean;
   featured: boolean;
 };
 
@@ -1560,6 +1565,7 @@ export function getOffering(id: OfferingId, locale: Locale, content?: OfferingCo
     hero: source.hero
       ? { ...photo(source.hero.photo, locale), aspect: source.hero.aspect }
       : { ...image, aspect: 4 / 3 },
+    heroLead: source.heroLead ?? true,
     featured: typeof studio?.featured === "boolean" ? studio.featured : (source.featured ?? false),
   };
 }

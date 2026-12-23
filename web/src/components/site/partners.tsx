@@ -13,13 +13,11 @@ type Partner = PARTNERS_QUERY_RESULT[number];
 const COPY = {
   tr: {
     title: "İş birliklerim",
-    lead: "Bursa'da birlikte çalıştığım stüdyolar, uzmanlar ve markalar.",
     strip: "İş birlikleri",
     instagram: "Instagram hesabı, yeni sekmede açılır",
   },
   en: {
     title: "Collaborations",
-    lead: "Studios, specialists and brands I work with in Bursa.",
     strip: "Collaborations",
     instagram: "Instagram account, opens in a new tab",
   },
@@ -57,7 +55,7 @@ export async function Partners({ locale, tone = "ivory" }: { locale: Locale; ton
   return (
     <Section tone={tone} aria-labelledby="is-birlikleri" className="py-16 sm:py-20 lg:py-24">
       <Container>
-        <SectionHeader id="is-birlikleri" title={t.title} lead={t.lead} className="mb-0 lg:mb-0" />
+        <SectionHeader id="is-birlikleri" title={t.title} className="mb-0 lg:mb-0" />
       </Container>
       <div className="mx-auto max-w-384">
         <AutoScrollStrip label={t.strip} roleDescription={ui(locale).scrollingStrip}>
@@ -85,7 +83,6 @@ function PartnerSlide({
   instagramLabel: string;
 }) {
   const name = partner.name ?? "";
-  const meta = [partner.category, partner.area].filter(Boolean).join(" · ");
   const body = (
     <>
       <span className="block size-16 shrink-0 overflow-hidden rounded-full bg-sand ring-1 ring-line">
@@ -99,7 +96,9 @@ function PartnerSlide({
       </span>
       <span className="min-w-0">
         <span className="block leading-snug font-bold text-ink transition-colors group-hover:text-brand">{name}</span>
-        {meta ? <span className="mt-0.5 block text-sm text-ink-soft">{meta}</span> : null}
+        {partner.category ? <span className="mt-0.5 block text-sm text-ink-soft">{partner.category}</span> : null}
+        {/* Where it is, as Semt/İl (e.g. Balat/Bursa), on its own line under every partner. */}
+        {partner.area ? <span className="mt-0.5 block text-sm text-ink-soft">{partner.area}</span> : null}
       </span>
     </>
   );

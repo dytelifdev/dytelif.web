@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CalendarCheckIcon, MapPinIcon, VideoIcon } from "lucide-react";
+import { ArrowRightIcon, MapPinIcon, VideoIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
@@ -34,9 +34,7 @@ const COPY = {
     card: "Diyetisyen · Kişiye özel beslenme danışmanlığı",
     inPerson: "Yüz yüze görüşme",
     online: "Online görüşme",
-    onlineText: "Türkiye'nin her yerinden görüntülü",
-    request: "Randevu talebi",
-    requestText: "Formu doldurun, size dönüş yapayım",
+    onlineText: "WhatsApp, Zoom, Google Meet",
     hello: "Merhaba, ben",
     specialties: "Uzmanlık Alanlarım",
     specialtiesLead: "Her dönemin ve her ihtiyacın kendine özgü bir beslenme yaklaşımı var.",
@@ -49,9 +47,7 @@ const COPY = {
     card: "Dietitian · Personal nutrition counselling",
     inPerson: "In-person sessions",
     online: "Online sessions",
-    onlineText: "Video sessions from anywhere in Türkiye",
-    request: "Appointment request",
-    requestText: "Fill in the form and I'll get back to you",
+    onlineText: "WhatsApp, Zoom, Google Meet",
     hello: "Hello, I'm",
     specialties: "My specialties",
     specialtiesLead: "Every stage of life and every need calls for its own approach to nutrition.",
@@ -94,7 +90,6 @@ export async function HomeView({ locale }: { locale: Locale }) {
       text: t.onlineText,
       href: offeringPath("online-beslenme-danismanligi", locale),
     },
-    { icon: CalendarCheckIcon, title: t.request, text: t.requestText, href: pagePath("appointment", locale) },
   ];
 
   // Light bands after the green process band, toned from the end so the last one is ivory.
@@ -167,7 +162,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
       {/* Hero: who she is and how she works, in one block, with the two ways to reach her
           beside her portrait. Visitors who never scroll still meet her here. */}
       <section className="bg-sand">
-        <Container className="grid items-center gap-10 pt-10 pb-24 sm:pt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:pt-16 lg:pb-32">
+        <Container className="grid items-center gap-10 pt-10 pb-10 sm:pt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 lg:pt-16 lg:pb-16">
           <div>
             <h1 className="text-display font-extrabold text-ink">
               {t.hello} {PROFILE.name}
@@ -202,10 +197,10 @@ export async function HomeView({ locale }: { locale: Locale }) {
         </Container>
       </section>
 
-      {/* Three ways in, overlapping the hero's lower edge. */}
-      <Section tone="ivory" className="pb-16 sm:pb-20 lg:pb-24">
-        <Container className="relative -mt-14 lg:-mt-16">
-          <ul className="grid gap-2 rounded-2xl bg-paper p-2 shadow-card sm:grid-cols-3">
+      {/* The two ways to meet, centred in their own band. */}
+      <Section tone="ivory" className="py-8 sm:py-10 lg:py-12">
+        <Container>
+          <ul className="grid gap-2 rounded-2xl bg-paper p-2 shadow-card sm:grid-cols-2">
             {quick.map(({ icon: Icon, title, text, href }) => (
               <li key={href}>
                 <Link
@@ -252,7 +247,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
       </Section>
 
       <ServiceModes locale={locale} tone="ivory" />
-      <Process locale={locale} secondary={{ href: pagePath("specialties", locale), label: t.specialties }} />
+      <Process locale={locale} />
       {tail.map((render, i) => render(tones[i]))}
     </>
   );

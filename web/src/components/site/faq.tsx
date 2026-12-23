@@ -18,7 +18,6 @@ export type { FaqItem };
 const COPY = {
   tr: {
     title: "Sıkça sorulan sorular",
-    lead: "Aklınıza takılan başka bir şey varsa yazmanız yeterli.",
     ask: "Sorunuzu doğrudan sorun",
     whatsapp: "WhatsApp",
     phone: "Telefon",
@@ -27,7 +26,6 @@ const COPY = {
   },
   en: {
     title: "Frequently asked questions",
-    lead: "If something else is on your mind, just send a message.",
     ask: "Ask me directly",
     whatsapp: "WhatsApp",
     phone: "Phone",
@@ -145,7 +143,7 @@ export async function Faq({
           <h2 id={`${id}-baslik`} className="text-headline font-bold">
             {title ?? t.title}
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-soft">{lead ?? t.lead}</p>
+          {lead ? <p className="mt-4 text-lg leading-relaxed text-ink-soft">{lead}</p> : null}
           {ask ? (
             <div data-wa-cta className={cn("mt-8 rounded-2xl p-6", tone === "sand" ? "bg-paper" : "bg-sand")}>
               <p className="font-bold text-ink">{t.ask}</p>

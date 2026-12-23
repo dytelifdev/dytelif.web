@@ -8,14 +8,10 @@ import { Container, Section, SectionHeader, type Tone } from "./section";
 const COPY = {
   tr: {
     title: "Instagram'da takip edin",
-    lead: "Güncel paylaşımlar, duyurular ve danışmanlık günlerinden kareler",
-    leadEnd: "hesabında.",
     follow: "Takip edin",
   },
   en: {
     title: "Follow on Instagram",
-    lead: "News, announcements and moments from consultation days on",
-    leadEnd: "",
     follow: "Follow",
   },
 } as const;
@@ -31,12 +27,7 @@ export async function InstagramBand({ locale, tone = "ivory" }: { locale: Locale
         <SectionHeader
           id="sosyal-medya"
           title={t.title}
-          lead={
-            <>
-              {t.lead} <span className="font-semibold wrap-anywhere text-ink">{handle}</span>
-              {t.leadEnd ? ` ${t.leadEnd}` : "."}
-            </>
-          }
+          lead={<span className="text-xl font-semibold wrap-anywhere text-ink sm:text-2xl">{handle}</span>}
           className="mb-0 sm:items-center lg:mb-0"
           action={
             <Button asChild size="lg">

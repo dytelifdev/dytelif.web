@@ -1,12 +1,12 @@
 import { cacheLife } from "next/cache";
-import { MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { CalendarCheckIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import Link from "next/link";
 import { Lockup, Monogram } from "@/components/brand/logo";
-import { InstagramIcon, UhutSancarMark, WhatsAppIcon } from "@/components/icons/brand-icons";
+import { UhutSancarMark, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { pagePath } from "@/i18n/routes";
-import { WHATSAPP_GREETING } from "@/i18n/ui";
+import { ui, WHATSAPP_GREETING } from "@/i18n/ui";
 import { getContact, telHref } from "@/lib/contact";
 import { legalLinks, NAV_LABELS } from "@/lib/navigation";
 import { loadOfferings } from "@/lib/offerings";
@@ -23,10 +23,9 @@ async function currentYear() {
 const COPY = {
   tr: {
     ctaTitle: "İlk adımı birlikte atalım.",
-    ctaText: "Bir mesaj ya da kısa bir telefon yeterli; gerisini birlikte planlayalım.",
+    ctaText: "Bir mesaj ya da bir telefon yeterli; gerisini birlikte planlayalım.",
     whatsapp: "WhatsApp'tan yazın",
     call: "Hemen arayın",
-    instagram: "Instagram'da takip edin",
     slogan: "Bilinçli beslenme, güçlü vücut!",
     description: "Sadece zayıflamayı değil, daha güçlü bir SEN'i hedefliyoruz…",
     follow: "Beni sosyal medyada takip edin",
@@ -41,10 +40,9 @@ const COPY = {
   },
   en: {
     ctaTitle: "Let's take the first step together.",
-    ctaText: "A message or a short call is all it takes; we'll plan the rest together.",
+    ctaText: "A message or a call is all it takes; we'll plan the rest together.",
     whatsapp: "Message on WhatsApp",
     call: "Call now",
-    instagram: "Follow on Instagram",
     slogan: "Mindful eating, a stronger body!",
     description: "Not just weight loss: we aim for a stronger YOU…",
     follow: "Follow me on social media",
@@ -116,9 +114,9 @@ export async function Footer({ locale }: { locale: Locale }) {
                 </a>
               </Button>
               <Button asChild size="lg" variant="outline-light">
-                <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer">
-                  <InstagramIcon /> {t.instagram}
-                </a>
+                <Link href={pagePath("appointment", locale)}>
+                  <CalendarCheckIcon /> {ui(locale).book}
+                </Link>
               </Button>
             </div>
           </div>
