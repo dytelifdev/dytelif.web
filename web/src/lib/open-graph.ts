@@ -42,3 +42,13 @@ export async function openGraph(
     ],
   };
 }
+
+/** Open Graph data for a page whose share photo is a 1200x630 JPEG in public/og. */
+export function photoOpenGraph(locale: Locale, name: string, alt: string): OpenGraph {
+  return {
+    type: "website",
+    siteName: SITE.name,
+    ...ogLocale(locale),
+    images: [{ url: `/og/${name}.jpg`, ...SIZE, type: "image/jpeg", alt }],
+  };
+}
