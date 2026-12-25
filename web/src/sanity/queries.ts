@@ -58,8 +58,14 @@ const OFFERING_TEXT = /* groq */ `{
 }`;
 
 /** Text, order and home page selection for the fixed specialties and services. */
-export const OFFERINGS_QUERY = defineQuery(`*[_type == "offering" && defined(offeringId)]{
+// Built-in pages carry an offeringId; pages added in Studio carry their own addresses and photo.
+export const OFFERINGS_QUERY = defineQuery(`*[_type == "offering" && (defined(offeringId) || defined(slug.current))]{
+  _id,
   offeringId,
+  kind,
+  "slug": slug.current,
+  "enSlug": enSlug.current,
+  image${IMAGE},
   featured,
   order,
   tr${OFFERING_TEXT},

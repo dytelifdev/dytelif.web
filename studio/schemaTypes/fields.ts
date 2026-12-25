@@ -1,20 +1,22 @@
-import { defineField } from "sanity";
+import { defineField, type ConditionalProperty } from "sanity";
 
 type ImageFieldOptions = {
   name: string;
   title: string;
   description?: string;
   required?: boolean;
-  group?: string;
+  group?: string | string[];
+  hidden?: ConditionalProperty;
 };
 
 /** Image with hotspot and a required alt text whenever an image is set. */
-export function imageField({ name, title, description, required, group }: ImageFieldOptions) {
+export function imageField({ name, title, description, required, group, hidden }: ImageFieldOptions) {
   return defineField({
     name,
     title,
     description,
     group,
+    hidden,
     type: "image",
     options: { hotspot: true },
     fields: [
@@ -35,6 +37,23 @@ export function imageField({ name, title, description, required, group }: ImageF
   });
 }
 
+/** Turkish-aware page address: "Kadın Sağlığı" becomes "kadin-sagligi". */
+export function slugify(input: string) {
+  return input
+    .toLocaleLowerCase("tr-TR")
+    .replace(/ç/g, "c")
+    .replace(/ğ/g, "g")
+    .replace(/ı/g, "i")
+    .replace(/ö/g, "o")
+    .replace(/ş/g, "s")
+    .replace(/ü/g, "u")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 96);
+}
+
 export function slugField(source = "title") {
   return defineField({
     name: "slug",
@@ -44,20 +63,7 @@ export function slugField(source = "title") {
     options: {
       source,
       maxLength: 96,
-      slugify: (input: string) =>
-        input
-          .toLocaleLowerCase("tr-TR")
-          .replace(/ç/g, "c")
-          .replace(/ğ/g, "g")
-          .replace(/ı/g, "i")
-          .replace(/ö/g, "o")
-          .replace(/ş/g, "s")
-          .replace(/ü/g, "u")
-          .normalize("NFKD")
-          .replace(/[̀-ͯ]/g, "")
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
-          .slice(0, 96),
+      slugify,
     },
     validation: (rule) => rule.required().error("Bağlantı adresi zorunludur."),
   });

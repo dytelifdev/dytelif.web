@@ -3,7 +3,7 @@ import { HeartIcon } from "@sanity/icons/Heart";
 import { ListIcon } from "@sanity/icons/List";
 import type { StructureBuilder, StructureResolver } from "sanity/structure";
 
-/** Specialties or services, in site order. */
+/** Specialties or services, in site order, each with its own "+" button. */
 function offeringList(S: StructureBuilder, kind: "specialty" | "service", title: string) {
   return S.listItem()
     .title(title)
@@ -14,6 +14,8 @@ function offeringList(S: StructureBuilder, kind: "specialty" | "service", title:
         .title(title)
         .filter('_type == "offering" && kind == $kind')
         .params({ kind })
+        // The "+" button creates a page of this list's kind.
+        .initialValueTemplates([S.initialValueTemplateItem(`offering-${kind}`)])
         .defaultOrdering([{ field: "order", direction: "asc" }]),
     );
 }

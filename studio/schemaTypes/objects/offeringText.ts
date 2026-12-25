@@ -21,7 +21,13 @@ export const offeringText = defineType({
       title: "Başlık",
       description: "Menülerde, kartlarda ve sayfanın başında görünür.",
       type: "string",
-      validation: (rule) => rule.required().max(80),
+      // Turkish is required; an added page without an English title stays off the English site.
+      validation: (rule) =>
+        rule
+          .max(80)
+          .custom((value, context) =>
+            context.path?.[0] === "tr" && !value?.trim() ? "Türkçe başlık zorunludur." : true,
+          ),
     }),
     defineField({
       name: "summary",
@@ -114,7 +120,13 @@ export const offeringText = defineType({
           title: "Soru",
           fields: [
             defineField({ name: "question", title: "Soru", type: "string", validation: (rule) => rule.required() }),
-            defineField({ name: "answer", title: "Cevap", type: "text", rows: 3, validation: (rule) => rule.required() }),
+            defineField({
+              name: "answer",
+              title: "Cevap",
+              type: "text",
+              rows: 3,
+              validation: (rule) => rule.required(),
+            }),
           ],
           preview: { select: { title: "question", subtitle: "answer" } },
         }),
@@ -131,6 +143,8 @@ export const offeringText = defineType({
       title: "Görselin alternatif metni",
       description: "Görme engelli ziyaretçiler ve arama motorları için sayfadaki fotoğrafı kısaca anlatın.",
       type: "string",
+      // Pages added in Studio describe their own photo in the photo field.
+      hidden: ({ document }) => !document?.offeringId,
     }),
     defineField({
       name: "seoTitle",
