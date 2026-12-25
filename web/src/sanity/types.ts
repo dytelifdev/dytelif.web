@@ -187,7 +187,17 @@ export type Offering = {
   _updatedAt: string;
   _rev: string;
   tr?: OfferingText;
+  slug?: Slug;
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
   en?: OfferingText;
+  enSlug?: Slug;
   kind?: "specialty" | "service";
   offeringId?: string;
   featured?: boolean;
@@ -609,9 +619,28 @@ export type SETTINGS_QUERY_RESULT =
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: OFFERINGS_QUERY
-// Query: *[_type == "offering" && defined(offeringId)]{  offeringId,  featured,  order,  tr{  title,  summary,  intro,  audience,  included,  preparation,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt,  seoTitle,  seoDescription},  en{  title,  summary,  intro,  audience,  included,  preparation,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt,  seoTitle,  seoDescription}}
+// Query: *[_type == "offering" && (defined(offeringId) || defined(slug.current))]{  _id,  offeringId,  kind,  "slug": slug.current,  "enSlug": enSlug.current,  image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  featured,  order,  tr{  title,  summary,  intro,  audience,  included,  preparation,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt,  seoTitle,  seoDescription},  en{  title,  summary,  intro,  audience,  included,  preparation,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt,  seoTitle,  seoDescription}}
 export type OFFERINGS_QUERY_RESULT = Array<{
-  offeringId: string;
+  _id: string;
+  offeringId: string | null;
+  kind: "service" | "specialty" | null;
+  slug: string | null;
+  enSlug: string | null;
+  image: {
+    alt: string | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    asset: {
+      _id: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: {
+          width: number | null;
+          height: number | null;
+        } | null;
+      } | null;
+    } | null;
+  } | null;
   featured: boolean | null;
   order: number | null;
   tr: {
@@ -836,7 +865,7 @@ export type TESTIMONIALS_QUERY_RESULT = Array<{
 declare global {
   interface SanityQueries {
     '*[_id == "siteSettings"][0]{\n  title,\n  siteDescription { tr, en },\n  ogImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  homeHeadline { tr, en },\n  homeIntro { tr, en },\n  heroImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  aboutImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  aboutIntro { tr, en },\n  whatsapp,\n  phoneDisplay,\n  email,\n  location,\n  instagramUrl,\n  facebookUrl,\n  linkedinUrl,\n  tiktokUrl,\n  youtubeUrl,\n  xUrl,\n  doktorTakvimiUrl,\n  address { venue, street, postalCode, district, city },\n  mapsUrl,\n  privacyNotice { tr, en },\n  privacyPolicy { tr, en },\n  cookiePolicy { tr, en },\n  faqs {\n    tr[]{ _key, question, answer },\n    en[]{ _key, question, answer }\n  }\n}': SETTINGS_QUERY_RESULT;
-    '*[_type == "offering" && defined(offeringId)]{\n  offeringId,\n  featured,\n  order,\n  tr{\n  title,\n  summary,\n  intro,\n  audience,\n  included,\n  preparation,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt,\n  seoTitle,\n  seoDescription\n},\n  en{\n  title,\n  summary,\n  intro,\n  audience,\n  included,\n  preparation,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt,\n  seoTitle,\n  seoDescription\n}\n}': OFFERINGS_QUERY_RESULT;
+    '*[_type == "offering" && (defined(offeringId) || defined(slug.current))]{\n  _id,\n  offeringId,\n  kind,\n  "slug": slug.current,\n  "enSlug": enSlug.current,\n  image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  featured,\n  order,\n  tr{\n  title,\n  summary,\n  intro,\n  audience,\n  included,\n  preparation,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt,\n  seoTitle,\n  seoDescription\n},\n  en{\n  title,\n  summary,\n  intro,\n  audience,\n  included,\n  preparation,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt,\n  seoTitle,\n  seoDescription\n}\n}': OFFERINGS_QUERY_RESULT;
     '*[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]\n  | order(publishedAt desc) {\n    _id,\n    title,\n    "slug": slug.current,\n    excerpt,\n    publishedAt,\n    coverImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': POSTS_QUERY_RESULT;
     '*[_type == "post" && slug.current == $slug && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  _updatedAt,\n  coverImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  body[]{ ..., _type == "image" => {\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} },\n  seo { title, description, image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} },\n  "related": *[_type == "post" && slug.current != ^.slug.current && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]\n    | order(publishedAt desc)[0...3] {\n      _id,\n      title,\n      "slug": slug.current,\n      publishedAt\n    }\n}': POST_QUERY_RESULT;
     '*[_type == "partner" && defined(name)]\n  | order(order asc, name asc) {\n    _id,\n    name,\n    category,\n    categoryEn,\n    area,\n    instagram,\n    logo{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': PARTNERS_QUERY_RESULT;

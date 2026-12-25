@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { alternatePath } from "@/i18n/routes";
 import { ui } from "@/i18n/ui";
 import { cn } from "@/lib/utils";
+import { useAlternatePaths } from "./alternate-paths";
 
 /** Each language named in itself, as a visitor looking for it would read it. */
 const LANGUAGES: { code: Locale; name: string; short: string; Flag: ComponentType<SVGProps<SVGSVGElement>> }[] = [
@@ -42,6 +43,7 @@ export function LanguageSwitch({
   className?: string;
 }) {
   const pathname = usePathname();
+  const added = useAlternatePaths();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -119,7 +121,7 @@ export function LanguageSwitch({
             return (
               <li key={code}>
                 <a
-                  href={active ? pathname : alternatePath(pathname, code)}
+                  href={active ? pathname : alternatePath(pathname, code, added)}
                   hrefLang={code}
                   lang={code}
                   aria-current={active ? "true" : undefined}

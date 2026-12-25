@@ -53,6 +53,9 @@ export type OfferingKind = (typeof OFFERING_ROUTES)[OfferingId]["kind"];
 
 export const OFFERING_IDS = Object.keys(OFFERING_ROUTES) as OfferingId[];
 
+/** A specialty or service page in both languages; `en` is null when it has no English version. */
+export type OfferingPaths = { tr: string; en: string | null };
+
 export function offeringSlug(id: OfferingId, locale: Locale) {
   return locale === "tr" ? id : OFFERING_ROUTES[id].en;
 }
@@ -71,13 +74,18 @@ export function offeringBySlug(kind: OfferingKind, slug: string, locale: Locale)
 }
 
 /**
- * The same page in the other language, for the language switch. Blog posts exist only in
- * Turkish, so an English visitor lands on the blog index; unknown paths go to the home page.
+ * The same page in the other language, for the language switch. `added` lists the pages added
+ * in Studio, whose addresses the code cannot know. Blog posts exist only in Turkish, so an
+ * English visitor lands on the blog index; a page without the other language lands on its
+ * index; unknown paths go to the home page.
  */
-export function alternatePath(pathname: string, target: Locale): string {
+export function alternatePath(pathname: string, target: Locale, added: readonly OfferingPaths[] = []): string {
   const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const source = localeFromPath(clean);
   if (source === target) return clean;
+
+  const match = added.find((paths) => paths[source] === clean)?.[target];
+  if (match) return match;
 
   for (const key of Object.keys(PAGES) as PageKey[]) {
     if (PAGES[key][source] === clean) return PAGES[key][target];
@@ -103,8 +111,4 @@ export function languageAlternates(paths: Localized<string>, locale: Locale) {
 
 export function pageAlternates(key: PageKey, locale: Locale) {
   return languageAlternates(PAGES[key], locale);
-}
-
-export function offeringAlternates(id: OfferingId, locale: Locale) {
-  return languageAlternates({ tr: offeringPath(id, "tr"), en: offeringPath(id, "en") }, locale);
 }

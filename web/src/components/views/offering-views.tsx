@@ -17,20 +17,11 @@ import { Button } from "@/components/ui/button";
 import { SERVICES_LEAD } from "@/content/general";
 import { type Offering, paragraphs } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
-import {
-  OFFERING_IDS,
-  OFFERING_ROUTES,
-  offeringAlternates,
-  offeringBySlug,
-  offeringIndex,
-  offeringSlug,
-  pagePath,
-  type OfferingKind,
-} from "@/i18n/routes";
+import { languageAlternates, offeringIndex, pagePath, type OfferingKind } from "@/i18n/routes";
 import { ui, whatsappAbout } from "@/i18n/ui";
 import { getContact } from "@/lib/contact";
 import { pageMetadata } from "@/lib/metadata";
-import { loadOffering, loadOfferings } from "@/lib/offerings";
+import { findOffering, loadOfferings } from "@/lib/offerings";
 import { ogLocale, openGraph } from "@/lib/open-graph";
 import { JOB_TITLE, PROFILE } from "@/lib/profile";
 import { SITE, whatsappHref } from "@/lib/site";
@@ -172,24 +163,26 @@ export async function SpecialtiesView({ locale }: { locale: Locale }) {
             </div>
           </div>
           <ul className="border-t border-brass/60">
-            {items.map((item) => (
-              <li key={item.id} className="border-b border-line">
-                <Link
-                  href={item.href}
-                  prefetch
-                  className="group -mx-3 flex items-center gap-5 rounded-lg px-3 py-5 transition-colors hover:bg-paper sm:py-6"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-lg leading-snug font-semibold text-ink sm:text-xl">{item.need}</span>
-                    <span className="mt-1 block text-[0.9375rem] font-semibold text-brand">{item.title}</span>
-                  </span>
-                  <ArrowRightIcon
-                    aria-hidden="true"
-                    className="size-5 shrink-0 text-brand transition-transform duration-300 ease-out-expo group-hover:translate-x-1"
-                  />
-                </Link>
-              </li>
-            ))}
+            {items
+              .filter((item) => item.need)
+              .map((item) => (
+                <li key={item.id} className="border-b border-line">
+                  <Link
+                    href={item.href}
+                    prefetch
+                    className="group -mx-3 flex items-center gap-5 rounded-lg px-3 py-5 transition-colors hover:bg-paper sm:py-6"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-lg leading-snug font-semibold text-ink sm:text-xl">{item.need}</span>
+                      <span className="mt-1 block text-[0.9375rem] font-semibold text-brand">{item.title}</span>
+                    </span>
+                    <ArrowRightIcon
+                      aria-hidden="true"
+                      className="size-5 shrink-0 text-brand transition-transform duration-300 ease-out-expo group-hover:translate-x-1"
+                    />
+                  </Link>
+                </li>
+              ))}
           </ul>
         </Container>
       </Section>
@@ -245,7 +238,7 @@ function IncludedList({ items }: { items: readonly string[] }) {
 function ListCard({ title, items, className }: { title: string; items: readonly string[]; className?: string }) {
   if (items.length === 0) return null;
   return (
-    <div className={cn("mt-12 rounded-2xl bg-sand p-6 sm:p-8", className)}>
+    <div className={cn("mt-12 rounded-2xl bg-sand p-6 first:mt-0 sm:p-8", className)}>
       <h2 className="text-2xl font-bold">{title}</h2>
       <div className="mt-6">
         <IncludedList items={items} />
@@ -256,28 +249,35 @@ function ListCard({ title, items, className }: { title: string; items: readonly 
 
 /* ------------------------------------------------------------------ detail pages */
 
-/** Every slug of one kind in one language, for generateStaticParams. */
-export function offeringParams(kind: OfferingKind, locale: Locale) {
-  return OFFERING_IDS.filter((id) => OFFERING_ROUTES[id].kind === kind).map((id) => ({
-    slug: offeringSlug(id, locale),
-  }));
+/**
+ * Every slug of one kind in one language, for generateStaticParams. A page added in Studio
+ * after the build has no prebuilt page; it renders on its first visit.
+ */
+export async function offeringParams(kind: OfferingKind, locale: Locale) {
+  return (await loadOfferings(locale, kind)).map((o) => ({ slug: o.slug }));
 }
 
 export async function offeringMetadata(kind: OfferingKind, slug: string, locale: Locale): Promise<Metadata> {
-  const id = offeringBySlug(kind, slug, locale);
-  if (!id) return { title: COPY[locale].notFound, robots: { index: false } };
-  const offering = await loadOffering(id, locale);
-  const og = await openGraph({ type: "website", ...ogLocale(locale) });
+  const { offering } = await findOffering(kind, slug, locale);
+  if (!offering) return { title: COPY[locale].notFound, robots: { index: false } };
+  const { paths } = offering;
+  // Share cards of a built-in page show its photo, cut to 1200x630 JPEG in public/og so WhatsApp,
+  // Facebook and LinkedIn all accept it; an added page uses its Studio photo or the site's card.
+  const og = await openGraph({ type: "website", ...ogLocale(locale) }, offering.photo);
   return {
     title: offering.seoTitle || offering.title,
     description: offering.seoDescription || offering.summary,
-    alternates: offeringAlternates(id, locale),
-    // Share cards show the page's own photo, cut to 1200x630 JPEG in public/og so WhatsApp,
-    // Facebook and LinkedIn all accept it.
-    openGraph: {
-      ...og,
-      images: [{ url: `/og/${id}.jpg`, width: 1200, height: 630, type: "image/jpeg", alt: offering.image.alt }],
-    },
+    alternates: paths.en
+      ? languageAlternates({ tr: paths.tr, en: paths.en }, locale)
+      : { canonical: paths.tr, languages: { tr: paths.tr, "x-default": paths.tr } },
+    openGraph: offering.builtIn
+      ? {
+          ...og,
+          images: [
+            { url: `/og/${offering.id}.jpg`, width: 1200, height: 630, type: "image/jpeg", alt: offering.image.alt },
+          ],
+        }
+      : og,
   };
 }
 
@@ -311,11 +311,10 @@ async function OfferingDetail({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const id = offeringBySlug(kind, slug, locale);
-  if (!id) notFound();
+  const { all, offering } = await findOffering(kind, slug, locale);
+  if (!offering) notFound();
+  const { id } = offering;
   const t = COPY[locale];
-  const all = await loadOfferings(locale, kind);
-  const offering = all.find((o) => o.id === id) ?? (await loadOffering(id, locale));
   // The aside lists a few neighbours, the ones after this page and round to the start, so it
   // stays beside the text instead of running far below it; the index link covers the rest.
   const at = all.findIndex((o) => o.id === id);
@@ -352,6 +351,7 @@ async function OfferingDetail({
         ]}
         media={
           <Photo
+            image={offering.photo}
             fallback={offering.hero}
             aspect={offering.hero.aspect}
             eager
@@ -374,11 +374,13 @@ async function OfferingDetail({
       <Section tone="ivory" className="py-16 sm:py-20 lg:py-24">
         <Container className="grid gap-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-16">
           <div>
-            <div className="grid max-w-2xl gap-5 text-lg leading-relaxed text-ink">
-              {paragraphs(offering.intro).map((text) => (
-                <p key={text}>{text}</p>
-              ))}
-            </div>
+            {offering.intro ? (
+              <div className="grid max-w-2xl gap-5 text-lg leading-relaxed text-ink">
+                {paragraphs(offering.intro).map((text) => (
+                  <p key={text}>{text}</p>
+                ))}
+              </div>
+            ) : null}
 
             {bodyAnalysis ? (
               <BmiCalculator
@@ -388,17 +390,21 @@ async function OfferingDetail({
               />
             ) : null}
 
-            <h2 className="mt-12 text-2xl font-bold sm:text-3xl">{t.forWhom}</h2>
-            <ul className="mt-6 grid gap-3.5">
-              {offering.audience.map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand text-white">
-                    <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={3} />
-                  </span>
-                  <span className="text-ink">{item}</span>
-                </li>
-              ))}
-            </ul>
+            {offering.audience.length > 0 ? (
+              <>
+                <h2 className="mt-12 text-2xl font-bold first:mt-0 sm:text-3xl">{t.forWhom}</h2>
+                <ul className="mt-6 grid gap-3.5">
+                  {offering.audience.map((item) => (
+                    <li key={item} className="flex gap-3">
+                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand text-white">
+                        <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={3} />
+                      </span>
+                      <span className="text-ink">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
 
             <ListCard title={bodyAnalysis ? t.reportIncluded : t.included} items={offering.included} />
             {offering.preparation?.length ? (
@@ -509,7 +515,14 @@ function OtherOfferings({
               prefetch
               className="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-brand-soft"
             >
-              <Photo fallback={item.thumb} aspect={1} alt="" sizes="7rem" className="size-14 shrink-0 rounded-lg" />
+              <Photo
+                image={item.photo}
+                fallback={item.thumb}
+                aspect={1}
+                alt=""
+                sizes="7rem"
+                className="size-14 shrink-0 rounded-lg"
+              />
               <span className="flex-1 leading-snug font-semibold text-ink group-hover:text-brand">{item.title}</span>
               <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 text-brand" />
             </Link>

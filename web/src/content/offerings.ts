@@ -22,19 +22,24 @@ import type { Locale, Localized } from "@/i18n/config";
 import {
   OFFERING_IDS,
   OFFERING_ROUTES,
+  offeringIndex,
   offeringPath,
   offeringSlug,
+  pagePath,
   type OfferingId,
   type OfferingKind,
+  type OfferingPaths,
 } from "@/i18n/routes";
 import { type LocalPhoto, photo, type PhotoKey, PHOTOS } from "@/lib/photos";
+import type { SanityImageValue } from "@/sanity/image";
 import type { OFFERINGS_QUERY_RESULT } from "@/sanity/types";
 
 /**
- * The sixteen specialties (uzmanlık alanları) and three services (hizmetler). The set, the
- * addresses and the photos are fixed here; Studio holds the editable text in both languages
- * (document type "offering"), and this text is the fallback for any field left empty there.
- * The Turkish text is the client's own (brief of 2026-12-21); English follows its meaning.
+ * The sixteen specialties (uzmanlık alanları) and three services (hizmetler) the site was built
+ * with. Their addresses and photos are fixed here; Studio holds the editable text in both
+ * languages (document type "offering"), and this text is the fallback for any field left empty
+ * there. The Turkish text is the client's own (brief of 2026-12-21); English follows its meaning.
+ * Pages added in Studio with the "+" button come entirely from there (see addedOffering).
  */
 export type OfferingFaq = { question: string; answer: string };
 
@@ -1471,10 +1476,17 @@ const SOURCES: Record<OfferingId, OfferingSource> = {
 };
 
 export type Offering = OfferingText & {
-  id: OfferingId;
+  /** The Turkish slug: an OfferingId for a built-in page, the address set in Studio otherwise. */
+  id: string;
   kind: OfferingKind;
+  /** false: added in Studio, with its own addresses and photo. */
+  builtIn: boolean;
   slug: string;
   href: string;
+  /** The page in both languages; `en` is null for an added page without English text. */
+  paths: OfferingPaths;
+  /** The photo uploaded in Studio (added pages only); shown in place of `image`, `thumb` and `hero`. */
+  photo: SanityImageValue | null;
   image: LocalPhoto;
   thumb: LocalPhoto;
   hero: LocalPhoto & { aspect: number };
@@ -1546,6 +1558,64 @@ function studioEntry(id: OfferingId, content: OfferingContent | null | undefined
   return content?.find((entry) => entry.offeringId === id);
 }
 
+const isBuiltInId = (id: string | null | undefined): id is OfferingId => Boolean(id && id in OFFERING_ROUTES);
+
+const BUILT_IN_EN_SLUGS = new Set(OFFERING_IDS.map((id) => offeringSlug(id, "en")));
+
+/** What an added page shows for a field left empty in Studio: nothing, so the section is left out. */
+const EMPTY_TEXT: OfferingText = {
+  title: "",
+  summary: "",
+  intro: "",
+  audience: [],
+  included: [],
+  faqs: [],
+  need: "",
+  imageAlt: "",
+  seoTitle: "",
+  seoDescription: "",
+};
+
+/** Her consultation photo, for an added page until a photo is uploaded in Studio. */
+const ADDED_PHOTO: PhotoKey = "consultation";
+
+/**
+ * A page added in Studio: its addresses, text and photo all come from there. It appears in a
+ * language only when it has a title in that language (English is optional), and never takes
+ * an address that belongs to a built-in page.
+ */
+function addedOffering(entry: OfferingContent[number], locale: Locale): Offering | null {
+  const kind = entry.kind === "specialty" || entry.kind === "service" ? entry.kind : null;
+  const trSlug = entry.slug?.trim();
+  if (entry.offeringId || !kind || !trSlug || isBuiltInId(trSlug) || !filled(entry.tr?.title)) return null;
+  const enSlug = entry.enSlug?.trim() || trSlug;
+  const english = filled(entry.en?.title) && !BUILT_IN_EN_SLUGS.has(enSlug);
+  if (locale === "en" && !english) return null;
+
+  const index = (lang: Locale) => pagePath(offeringIndex(kind), lang);
+  const paths = { tr: `${index("tr")}/${trSlug}`, en: english ? `${index("en")}/${enSlug}` : null };
+  const text = mergeText(EMPTY_TEXT, entry[locale]);
+  const uploaded = entry.image?.asset?._id ? entry.image : null;
+  const fallback = photo(ADDED_PHOTO, locale);
+  const image: LocalPhoto = { ...fallback, alt: (uploaded?.alt ?? "").trim() || fallback.alt };
+  return {
+    ...text,
+    imageAlt: image.alt,
+    id: trSlug,
+    kind,
+    builtIn: false,
+    slug: locale === "tr" ? trSlug : enSlug,
+    href: locale === "tr" ? paths.tr : (paths.en ?? paths.tr),
+    paths,
+    photo: uploaded,
+    image,
+    thumb: image,
+    hero: { ...image, aspect: 4 / 3 },
+    heroLead: true,
+    featured: kind === "specialty" && entry.featured === true,
+  };
+}
+
 export function getOffering(id: OfferingId, locale: Locale, content?: OfferingContent | null): Offering {
   const source = SOURCES[id];
   const studio = studioEntry(id, content);
@@ -1558,8 +1628,11 @@ export function getOffering(id: OfferingId, locale: Locale, content?: OfferingCo
     ...text,
     id,
     kind: OFFERING_ROUTES[id].kind,
+    builtIn: true,
     slug: offeringSlug(id, locale),
     href: offeringPath(id, locale),
+    paths: { tr: offeringPath(id, "tr"), en: offeringPath(id, "en") },
+    photo: null,
     image,
     thumb: source.thumb ? { src: source.thumb, alt: image.alt, quality: 90 } : image,
     hero: source.hero
@@ -1570,16 +1643,25 @@ export function getOffering(id: OfferingId, locale: Locale, content?: OfferingCo
   };
 }
 
-/** In Studio's order (its "Sıra" field), else in the order of OFFERING_ROUTES. */
+/**
+ * Built-in and added pages in Studio's order (its "Sıra" field); a built-in page without one
+ * keeps its place in OFFERING_ROUTES, an added page without one goes last.
+ */
 export function getOfferings(locale: Locale, kind?: OfferingKind, content?: OfferingContent | null): Offering[] {
-  const rank = (id: OfferingId) => {
-    const order = studioEntry(id, content)?.order;
-    return typeof order === "number" ? order : (OFFERING_IDS.indexOf(id) + 1) * 10;
-  };
-  return OFFERING_IDS.filter((id) => !kind || OFFERING_ROUTES[id].kind === kind)
-    .map((id, index) => ({ id, index, rank: rank(id) }))
-    .sort((a, b) => a.rank - b.rank || a.index - b.index)
-    .map(({ id }) => getOffering(id, locale, content));
+  const rank = (order: number | null | undefined, fallback: number) => (typeof order === "number" ? order : fallback);
+  const builtIn = OFFERING_IDS.filter((id) => !kind || OFFERING_ROUTES[id].kind === kind).map((id, index) => ({
+    offering: getOffering(id, locale, content),
+    index,
+    rank: rank(studioEntry(id, content)?.order, (OFFERING_IDS.indexOf(id) + 1) * 10),
+  }));
+  const seen = new Set<string>();
+  const added = (content ?? []).flatMap((entry, i) => {
+    const offering = addedOffering(entry, locale);
+    if (!offering || (kind && offering.kind !== kind) || seen.has(offering.id)) return [];
+    seen.add(offering.id);
+    return [{ offering, index: OFFERING_IDS.length + i, rank: rank(entry.order, Number.MAX_SAFE_INTEGER) }];
+  });
+  return [...builtIn, ...added].sort((a, b) => a.rank - b.rank || a.index - b.index).map(({ offering }) => offering);
 }
 
 /** The code's text in both languages, for seeding Studio. */
@@ -1589,6 +1671,8 @@ export function offeringSource(id: OfferingId) {
 }
 
 /** Turkish title for an offering id, for the e-mail the dietitian reads. */
-export function offeringTitleTr(id: string) {
-  return id in SOURCES ? SOURCES[id as OfferingId].text.tr.title : undefined;
+export function offeringTitleTr(id: string, content?: OfferingContent | null) {
+  if (isBuiltInId(id)) return SOURCES[id].text.tr.title;
+  const title = content?.find((entry) => !entry.offeringId && entry.slug === id)?.tr?.title;
+  return filled(title) ? title.trim() : undefined;
 }

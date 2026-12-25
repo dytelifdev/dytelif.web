@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
-import { OFFERING_IDS, offeringPath, PAGES, type PageKey } from "@/i18n/routes";
+import { PAGES, type PageKey } from "@/i18n/routes";
 import type { Localized } from "@/i18n/config";
+import { loadOfferings } from "@/lib/offerings";
 import { SITE } from "@/lib/site";
 import { getSitemapEntries } from "@/sanity/fetch";
 
@@ -16,10 +17,11 @@ function bothLanguages(paths: Localized<string>, priority: number): MetadataRout
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries = await getSitemapEntries();
+  const [entries, all] = await Promise.all([getSitemapEntries(), loadOfferings("tr")]);
   const pages = (Object.keys(PAGES) as PageKey[]).flatMap((key) => bothLanguages(PAGES[key], key === "home" ? 1 : 0.7));
-  const offerings = OFFERING_IDS.flatMap((id) =>
-    bothLanguages({ tr: offeringPath(id, "tr"), en: offeringPath(id, "en") }, 0.8),
+  // A page added in Studio without English text is listed in Turkish only.
+  const offerings = all.flatMap(({ paths }) =>
+    paths.en ? bothLanguages({ tr: paths.tr, en: paths.en }, 0.8) : [{ url: url(paths.tr), priority: 0.8 }],
   );
   // Blog posts are written in Turkish only.
   const posts = entries.posts.flatMap((post) =>

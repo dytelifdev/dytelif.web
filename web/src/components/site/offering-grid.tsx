@@ -1,6 +1,7 @@
 import { ArrowRightIcon } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import { SanityImage } from "@/components/sanity-image";
 import type { Offering } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -50,6 +51,7 @@ export function OfferingGrid({
           <li key={item.id} className={span(i)}>
             <Link href={item.href} prefetch className={cn(cardClass, "flex-col")}>
               <Photo
+                image={item.photo}
                 fallback={item.image}
                 aspect={wide ? 16 / 9 : 4 / 3}
                 sizes={
@@ -64,7 +66,7 @@ export function OfferingGrid({
               />
               <div className="flex flex-1 flex-col p-6 sm:p-7">
                 <Heading className="text-xl leading-snug font-bold text-ink sm:text-[1.375rem]">{item.title}</Heading>
-                <p className="mt-2.5 line-clamp-3 text-ink-soft">{item.summary}</p>
+                {item.summary ? <p className="mt-2.5 line-clamp-3 text-ink-soft">{item.summary}</p> : null}
                 <Arrow label={ui(locale).details} />
               </div>
             </Link>
@@ -85,6 +87,9 @@ function thumbSizes(src: StaticImageData) {
   return `(min-width: 640px) ${width(9, 1)}, ${width(7, 1.25)}`;
 }
 
+const thumbImageClass =
+  "object-cover transition-transform duration-700 ease-out-expo motion-safe:group-hover:scale-[1.04]";
+
 /**
  * The home page's short selection: three across on desktop (two rows of three), photo
  * on top; on phones a compact row with a square thumbnail, and only the first `mobileLimit`.
@@ -104,21 +109,34 @@ export function OfferingCompactGrid({
         <li key={item.id} className={cn(i >= mobileLimit && "max-md:hidden")}>
           <Link href={item.href} prefetch className={cn(cardClass, "md:flex-col")}>
             <span className="relative block w-28 shrink-0 overflow-hidden bg-brand-soft sm:w-36 md:aspect-16/10 md:w-full">
-              <Image
-                src={item.image.src}
-                alt=""
-                fill
-                sizes={`${coverSizes("(min-width: 1024px) 25rem, (min-width: 768px) 46vw", item.image.src, 16 / 10)}, ${thumbSizes(item.image.src)}`}
-                quality={item.image.quality}
-                className="object-cover transition-transform duration-700 ease-out-expo motion-safe:group-hover:scale-[1.04]"
-                style={{ objectPosition: item.image.focus }}
-              />
+              {item.photo ? (
+                // A photo uploaded in Studio for an added page, cropped round its hotspot.
+                <SanityImage
+                  image={item.photo}
+                  aspect={16 / 10}
+                  sizes="(min-width: 1024px) 25rem, (min-width: 768px) 46vw, 12rem"
+                  alt=""
+                  className={cn("absolute inset-0 size-full", thumbImageClass)}
+                />
+              ) : (
+                <Image
+                  src={item.image.src}
+                  alt=""
+                  fill
+                  sizes={`${coverSizes("(min-width: 1024px) 25rem, (min-width: 768px) 46vw", item.image.src, 16 / 10)}, ${thumbSizes(item.image.src)}`}
+                  quality={item.image.quality}
+                  className={thumbImageClass}
+                  style={{ objectPosition: item.image.focus }}
+                />
+              )}
             </span>
             <div className="flex min-h-28 flex-1 flex-col justify-center p-4 sm:p-5 md:justify-start md:p-6">
               <h3 className="text-lg leading-snug font-bold text-ink sm:text-xl">{item.title}</h3>
-              <p className="mt-1.5 line-clamp-2 text-[0.9375rem] leading-relaxed text-ink-soft md:mt-2">
-                {item.summary}
-              </p>
+              {item.summary ? (
+                <p className="mt-1.5 line-clamp-2 text-[0.9375rem] leading-relaxed text-ink-soft md:mt-2">
+                  {item.summary}
+                </p>
+              ) : null}
               <div className="mt-auto max-md:hidden">
                 <Arrow label={ui(locale).details} />
               </div>

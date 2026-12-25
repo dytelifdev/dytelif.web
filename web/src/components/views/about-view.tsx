@@ -120,7 +120,14 @@ export async function AboutView({ locale }: { locale: Locale }) {
                   prefetch
                   className="group flex h-full items-center gap-4 rounded-2xl border border-line p-3 transition-colors hover:border-brand/40 hover:bg-brand-soft"
                 >
-                  <Photo fallback={item.image} aspect={1} alt="" sizes="8rem" className="size-16 shrink-0 rounded-xl" />
+                  <Photo
+                    image={item.photo}
+                    fallback={item.image}
+                    aspect={1}
+                    alt=""
+                    sizes="8rem"
+                    className="size-16 shrink-0 rounded-xl"
+                  />
                   <span className="flex-1 leading-snug font-semibold text-ink group-hover:text-brand">
                     {item.title}
                   </span>

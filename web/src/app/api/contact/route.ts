@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { offeringTitleTr } from "@/content/offerings";
+import { offeringTitleTr, type OfferingContent } from "@/content/offerings";
 import type { Locale } from "@/i18n/config";
 import {
   ANY_SERVICE,
@@ -11,6 +11,7 @@ import {
   type Inquiry,
 } from "@/lib/inquiry";
 import { readBody } from "@/lib/read-body";
+import { getOfferingContent } from "@/sanity/fetch";
 
 const MAX_BODY_BYTES = 12_000;
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -50,10 +51,10 @@ function reply(status: number, message: string) {
 }
 
 /** The chosen offering in Turkish; older free-text values pass through unchanged. */
-function offeringLabel(value: string) {
+function offeringLabel(value: string, content: OfferingContent | null) {
   if (value === NOT_SURE_SPECIALTY) return NOT_SURE_LABEL.tr;
   if (value === ANY_SERVICE) return ANY_SERVICE_LABEL.tr;
-  return offeringTitleTr(value) ?? value;
+  return offeringTitleTr(value, content) ?? value;
 }
 
 function escapeHtml(value: string) {
@@ -94,7 +95,8 @@ async function verifyTurnstile(token: string, ip: string | null) {
   }
 }
 
-function composeEmail(data: Inquiry, locale: Locale) {
+/** `content`: Studio's pages, so a page added there is named by its title in the e-mail. */
+function composeEmail(data: Inquiry, locale: Locale, content: OfferingContent | null) {
   const rows: [string, string][] = [
     ["Ad soyad", data.name],
     ["E-posta", data.email || "-"],
@@ -103,8 +105,8 @@ function composeEmail(data: Inquiry, locale: Locale) {
   if (locale === "en") rows.push(["Dil", "İngilizce sayfadan gönderildi"]);
   if (data.kind === "appointment") {
     rows.push(
-      ["Talep edilen danışmanlık", offeringLabel(data.specialty)],
-      ["Talep edilen hizmet", offeringLabel(data.service)],
+      ["Talep edilen danışmanlık", offeringLabel(data.specialty, content)],
+      ["Talep edilen hizmet", offeringLabel(data.service, content)],
       ["Dönüş tercihi", PREFERRED_CHANNELS[data.preferredChannel]],
     );
   }
@@ -180,7 +182,9 @@ export async function POST(request: Request) {
     return reply(503, t.unconfigured);
   }
 
-  const { subject, text, html } = composeEmail(data, locale);
+  // A Sanity outage must not stop the e-mail: the page id then stands in for its title.
+  const content = data.kind === "appointment" ? await getOfferingContent().catch(() => null) : null;
+  const { subject, text, html } = composeEmail(data, locale, content);
   const { error } = await new Resend(apiKey).emails.send({
     from: `Web sitesi formu <${from}>`,
     to: [to],
