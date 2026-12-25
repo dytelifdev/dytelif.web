@@ -1560,7 +1560,7 @@ function studioEntry(id: OfferingId, content: OfferingContent | null | undefined
 
 const isBuiltInId = (id: string | null | undefined): id is OfferingId => Boolean(id && id in OFFERING_ROUTES);
 
-const BUILT_IN_EN_SLUGS = new Set(OFFERING_IDS.map((id) => offeringSlug(id, "en")));
+const BUILT_IN_EN_SLUGS = new Set<string>(OFFERING_IDS.map((id) => offeringSlug(id, "en")));
 
 /** What an added page shows for a field left empty in Studio: nothing, so the section is left out. */
 const EMPTY_TEXT: OfferingText = {
