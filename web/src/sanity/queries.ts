@@ -8,7 +8,8 @@ const IMAGE = /* groq */ `{
   asset->{ _id, metadata { lqip, dimensions { width, height } } }
 }`;
 
-const PUBLISHED = /* groq */ `defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())`;
+// A post may lack an address, date, photo or summary (Studio only warns); with neither title nor text it stays hidden.
+const PUBLISHED = /* groq */ `(defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())`;
 
 // Two-language fields come back as { tr, en }; the site picks the visitor's language.
 export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
@@ -59,7 +60,7 @@ const OFFERING_TEXT = /* groq */ `{
 
 /** Text, order and home page selection for the fixed specialties and services. */
 // Built-in pages carry an offeringId; pages added in Studio carry their own addresses and photo.
-export const OFFERINGS_QUERY = defineQuery(`*[_type == "offering" && (defined(offeringId) || defined(slug.current))]{
+export const OFFERINGS_QUERY = defineQuery(`*[_type == "offering"]{
   _id,
   offeringId,
   kind,
@@ -73,7 +74,7 @@ export const OFFERINGS_QUERY = defineQuery(`*[_type == "offering" && (defined(of
 }`);
 
 export const POSTS_QUERY = defineQuery(`*[_type == "post" && ${PUBLISHED}]
-  | order(publishedAt desc) {
+  | order(coalesce(publishedAt, _createdAt) desc) {
     _id,
     title,
     "slug": slug.current,
@@ -82,7 +83,8 @@ export const POSTS_QUERY = defineQuery(`*[_type == "post" && ${PUBLISHED}]
     coverImage${IMAGE}
   }`);
 
-export const POST_QUERY = defineQuery(`*[_type == "post" && slug.current == $slug && ${PUBLISHED}][0]{
+export const POST_QUERY =
+  defineQuery(`*[_type == "post" && (slug.current == $slug || (!defined(slug.current) && string::startsWith(_id, $key))) && ${PUBLISHED}][0]{
   _id,
   title,
   "slug": slug.current,
@@ -92,8 +94,8 @@ export const POST_QUERY = defineQuery(`*[_type == "post" && slug.current == $slu
   coverImage${IMAGE},
   body[]{ ..., _type == "image" => ${IMAGE} },
   seo { title, description, image${IMAGE} },
-  "related": *[_type == "post" && slug.current != ^.slug.current && ${PUBLISHED}]
-    | order(publishedAt desc)[0...3] {
+  "related": *[_type == "post" && _id != ^._id && ${PUBLISHED}]
+    | order(coalesce(publishedAt, _createdAt) desc)[0...3] {
       _id,
       title,
       "slug": slug.current,
@@ -113,7 +115,7 @@ export const PARTNERS_QUERY = defineQuery(`*[_type == "partner" && defined(name)
   }`);
 
 export const SITEMAP_QUERY = defineQuery(`{
-  "posts": *[_type == "post" && ${PUBLISHED}]{ "slug": slug.current, _updatedAt }
+  "posts": *[_type == "post" && ${PUBLISHED}]{ _id, title, "slug": slug.current, _updatedAt }
 }`);
 
 export const TESTIMONIALS_QUERY = defineQuery(`*[_type == "testimonial" && consent == true && defined(quote)]

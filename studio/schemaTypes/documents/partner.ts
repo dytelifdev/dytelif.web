@@ -19,28 +19,28 @@ export const partner = defineType({
       title: "Ad",
       description: "Stüdyonun, uzmanın ya da markanın kendini tanıttığı ad.",
       type: "string",
-      validation: (rule) => rule.required().max(60),
+      validation: (rule) => rule.required().max(60).warning("Ad yazılana kadar iş birliği sitede görünmez (en fazla 60 karakter)."),
     }),
     defineField({
       name: "category",
       title: "Alan",
       description: "Kısa tanım, ör. Pilates ve yoga stüdyosu.",
       type: "string",
-      validation: (rule) => rule.required().max(60),
+      validation: (rule) => rule.max(60).warning(),
     }),
     defineField({
       name: "categoryEn",
       title: "Alan (English)",
       description: "İngilizce sitede görünür, ör. Pilates and yoga studio. Boşsa Türkçe alan gösterilir.",
       type: "string",
-      validation: (rule) => rule.max(60),
+      validation: (rule) => rule.max(60).warning(),
     }),
     defineField({
       name: "area",
       title: "Semt / İl",
       description: "Sitede kurumun altında görünür; Semt/İl biçiminde yazın, ör. Balat/Bursa.",
       type: "string",
-      validation: (rule) => rule.max(40),
+      validation: (rule) => rule.max(40).warning(),
     }),
     defineField({
       name: "instagram",
@@ -48,9 +48,11 @@ export const partner = defineType({
       description: "@ olmadan, ör. merikafit.studyo. Boş bırakılırsa sitede bağlantı gösterilmez.",
       type: "string",
       validation: (rule) =>
-        rule.custom((value) =>
-          !value || HANDLE.test(value) ? true : "Yalnızca harf, rakam, nokta ve alt çizgi; en fazla 30 karakter.",
-        ),
+        rule
+          .custom((value) =>
+            !value || HANDLE.test(value) ? true : "Yalnızca harf, rakam, nokta ve alt çizgi; en fazla 30 karakter.",
+          )
+          .warning(),
     }),
     imageField({
       name: "logo",

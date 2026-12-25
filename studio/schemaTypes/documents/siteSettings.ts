@@ -25,7 +25,6 @@ export const siteSettings = defineType({
       type: "string",
       group: "seo",
       initialValue: "Dyt. Elif Sude Özkan",
-      validation: (rule) => rule.required(),
     }),
     localeTextField({
       name: "siteDescription",
@@ -83,9 +82,11 @@ export const siteSettings = defineType({
       group: "contact",
       initialValue: "905330167278",
       validation: (rule) =>
-        rule.custom((value) =>
-          !value || WHATSAPP_DIGITS.test(value) ? true : "Yalnızca rakam girin, ülke koduyla (90…).",
-        ),
+        rule
+          .custom((value) =>
+            !value || WHATSAPP_DIGITS.test(value) ? true : "Yalnızca rakam girin, ülke koduyla (90…).",
+          )
+          .warning(),
     }),
     defineField({
       name: "phoneDisplay",
@@ -100,7 +101,7 @@ export const siteSettings = defineType({
       type: "string",
       group: "contact",
       initialValue: "info.elifsudeozkan@gmail.com",
-      validation: (rule) => rule.email(),
+      validation: (rule) => rule.email().warning("Geçerli bir e-posta adresi yazın."),
     }),
     defineField({
       name: "location",
@@ -136,7 +137,7 @@ export const siteSettings = defineType({
       description: "İsteğe bağlı: Google Maps'teki işletme bağlantısı. Boşsa adres Google Maps'te aranır.",
       type: "url",
       group: "contact",
-      validation: (rule) => rule.uri({ scheme: ["https"] }),
+      validation: (rule) => rule.uri({ scheme: ["https"] }).warning("Adres https:// ile başlamalı."),
     }),
     defineField({
       name: "instagramUrl",
@@ -144,7 +145,7 @@ export const siteSettings = defineType({
       type: "url",
       group: "social",
       initialValue: "https://www.instagram.com/dyt.elifsudeozkan/",
-      validation: (rule) => rule.uri({ scheme: ["https"] }),
+      validation: (rule) => rule.uri({ scheme: ["https"] }).warning("Adres https:// ile başlamalı."),
     }),
     ...(
       [
@@ -161,7 +162,7 @@ export const siteSettings = defineType({
         description: "Adres girildiğinde ikonu sitenin üst şeridinde, footer'da ve iletişim sayfasında görünür.",
         type: "url",
         group: "social",
-        validation: (rule) => rule.uri({ scheme: ["https"] }),
+        validation: (rule) => rule.uri({ scheme: ["https"] }).warning("Adres https:// ile başlamalı."),
       }),
     ),
     defineField({
@@ -170,7 +171,7 @@ export const siteSettings = defineType({
       description: "Boş bırakılırsa sitede gösterilmez.",
       type: "url",
       group: "contact",
-      validation: (rule) => rule.uri({ scheme: ["https"] }),
+      validation: (rule) => rule.uri({ scheme: ["https"] }).warning("Adres https:// ile başlamalı."),
     }),
     defineField({
       name: "faqs",
@@ -199,14 +200,14 @@ export const siteSettings = defineType({
                   name: "question",
                   title: "Soru",
                   type: "string",
-                  validation: (rule) => rule.required().max(160),
+                  validation: (rule) => rule.required().max(160).warning("Soru ve cevap birlikte yazılınca sitede görünür."),
                 }),
                 defineField({
                   name: "answer",
                   title: "Cevap",
                   type: "text",
                   rows: 4,
-                  validation: (rule) => rule.required().max(700),
+                  validation: (rule) => rule.required().max(700).warning("Soru ve cevap birlikte yazılınca sitede görünür."),
                 }),
               ],
               preview: { select: { title: "question", subtitle: "answer" } },

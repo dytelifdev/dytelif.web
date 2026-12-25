@@ -24,8 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     paths.en ? bothLanguages({ tr: paths.tr, en: paths.en }, 0.8) : [{ url: url(paths.tr), priority: 0.8 }],
   );
   // Blog posts are written in Turkish only.
-  const posts = entries.posts.flatMap((post) =>
-    post.slug ? [{ url: url(`${PAGES.blog.tr}/${post.slug}`), lastModified: post._updatedAt }] : [],
-  );
+  const posts = entries.posts.map((post) => ({
+    url: url(`${PAGES.blog.tr}/${post.slug}`),
+    lastModified: post._updatedAt,
+  }));
   return [...pages, ...offerings, ...posts];
 }

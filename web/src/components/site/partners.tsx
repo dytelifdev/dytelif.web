@@ -1,6 +1,7 @@
 import { SanityImage } from "@/components/sanity-image";
 import type { Locale } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
+import { cleanHandle } from "@/lib/clean-contact";
 import { instagramHref } from "@/lib/site";
 import { getPartners } from "@/sanity/fetch";
 import { hasImage } from "@/sanity/image";
@@ -83,6 +84,7 @@ function PartnerSlide({
   instagramLabel: string;
 }) {
   const name = partner.name ?? "";
+  const handle = cleanHandle(partner.instagram);
   const body = (
     <>
       <span className="block size-16 shrink-0 overflow-hidden rounded-full bg-sand ring-1 ring-line">
@@ -107,9 +109,9 @@ function PartnerSlide({
   return (
     // Repeated cards exist only to fill the loop; assistive tech reads each partner once.
     <li className="w-76 min-w-0 flex-none pl-5" aria-hidden={duplicate || undefined}>
-      {partner.instagram ? (
+      {handle ? (
         <a
-          href={instagramHref(partner.instagram)}
+          href={instagramHref(handle)}
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={duplicate ? -1 : undefined}

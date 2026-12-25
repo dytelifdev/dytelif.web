@@ -619,7 +619,7 @@ export type SETTINGS_QUERY_RESULT =
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: OFFERINGS_QUERY
-// Query: *[_type == "offering" && (defined(offeringId) || defined(slug.current))]{  _id,  offeringId,  kind,  "slug": slug.current,  "enSlug": enSlug.current,  image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  featured,  order,  tr{  title,  summary,  intro,  audience,  included,  preparation,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt,  seoTitle,  seoDescription},  en{  title,  summary,  intro,  audience,  included,  preparation,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt,  seoTitle,  seoDescription}}
+// Query: *[_type == "offering"]{  _id,  offeringId,  kind,  "slug": slug.current,  "enSlug": enSlug.current,  image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  featured,  order,  tr{  title,  summary,  intro,  audience,  included,  preparation,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt,  seoTitle,  seoDescription},  en{  title,  summary,  intro,  audience,  included,  preparation,  focus { title, lead, points[]{ term, detail }, note },  faqs[]{ question, answer },  need,  imageAlt,  seoTitle,  seoDescription}}
 export type OFFERINGS_QUERY_RESULT = Array<{
   _id: string;
   offeringId: string | null;
@@ -697,11 +697,11 @@ export type OFFERINGS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: POSTS_QUERY
-// Query: *[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]  | order(publishedAt desc) {    _id,    title,    "slug": slug.current,    excerpt,    publishedAt,    coverImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }}  }
+// Query: *[_type == "post" && (defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())]  | order(coalesce(publishedAt, _createdAt) desc) {    _id,    title,    "slug": slug.current,    excerpt,    publishedAt,    coverImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }}  }
 export type POSTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string;
+  slug: string | null;
   excerpt: string | null;
   publishedAt: string | null;
   coverImage: {
@@ -723,11 +723,11 @@ export type POSTS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: POST_QUERY
-// Query: *[_type == "post" && slug.current == $slug && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())][0]{  _id,  title,  "slug": slug.current,  excerpt,  publishedAt,  _updatedAt,  coverImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  body[]{ ..., _type == "image" => {  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }} },  seo { title, description, image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }} },  "related": *[_type == "post" && slug.current != ^.slug.current && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]    | order(publishedAt desc)[0...3] {      _id,      title,      "slug": slug.current,      publishedAt    }}
+// Query: *[_type == "post" && (slug.current == $slug || (!defined(slug.current) && string::startsWith(_id, $key))) && (defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())][0]{  _id,  title,  "slug": slug.current,  excerpt,  publishedAt,  _updatedAt,  coverImage{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }},  body[]{ ..., _type == "image" => {  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }} },  seo { title, description, image{  alt,  crop,  hotspot,  asset->{ _id, metadata { lqip, dimensions { width, height } } }} },  "related": *[_type == "post" && _id != ^._id && (defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())]    | order(coalesce(publishedAt, _createdAt) desc)[0...3] {      _id,      title,      "slug": slug.current,      publishedAt    }}
 export type POST_QUERY_RESULT = {
   _id: string;
   title: string | null;
-  slug: string;
+  slug: string | null;
   excerpt: string | null;
   publishedAt: string | null;
   _updatedAt: string;
@@ -807,7 +807,7 @@ export type POST_QUERY_RESULT = {
   related: Array<{
     _id: string;
     title: string | null;
-    slug: string;
+    slug: string | null;
     publishedAt: string | null;
   }>;
 } | null;
@@ -841,10 +841,12 @@ export type PARTNERS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/sanity/queries.ts
 // Variable: SITEMAP_QUERY
-// Query: {  "posts": *[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]{ "slug": slug.current, _updatedAt }}
+// Query: {  "posts": *[_type == "post" && (defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())]{ _id, title, "slug": slug.current, _updatedAt }}
 export type SITEMAP_QUERY_RESULT = {
   posts: Array<{
-    slug: string;
+    _id: string;
+    title: string | null;
+    slug: string | null;
     _updatedAt: string;
   }>;
 };
@@ -865,11 +867,11 @@ export type TESTIMONIALS_QUERY_RESULT = Array<{
 declare global {
   interface SanityQueries {
     '*[_id == "siteSettings"][0]{\n  title,\n  siteDescription { tr, en },\n  ogImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  homeHeadline { tr, en },\n  homeIntro { tr, en },\n  heroImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  aboutImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  aboutIntro { tr, en },\n  whatsapp,\n  phoneDisplay,\n  email,\n  location,\n  instagramUrl,\n  facebookUrl,\n  linkedinUrl,\n  tiktokUrl,\n  youtubeUrl,\n  xUrl,\n  doktorTakvimiUrl,\n  address { venue, street, postalCode, district, city },\n  mapsUrl,\n  privacyNotice { tr, en },\n  privacyPolicy { tr, en },\n  cookiePolicy { tr, en },\n  faqs {\n    tr[]{ _key, question, answer },\n    en[]{ _key, question, answer }\n  }\n}': SETTINGS_QUERY_RESULT;
-    '*[_type == "offering" && (defined(offeringId) || defined(slug.current))]{\n  _id,\n  offeringId,\n  kind,\n  "slug": slug.current,\n  "enSlug": enSlug.current,\n  image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  featured,\n  order,\n  tr{\n  title,\n  summary,\n  intro,\n  audience,\n  included,\n  preparation,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt,\n  seoTitle,\n  seoDescription\n},\n  en{\n  title,\n  summary,\n  intro,\n  audience,\n  included,\n  preparation,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt,\n  seoTitle,\n  seoDescription\n}\n}': OFFERINGS_QUERY_RESULT;
-    '*[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]\n  | order(publishedAt desc) {\n    _id,\n    title,\n    "slug": slug.current,\n    excerpt,\n    publishedAt,\n    coverImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': POSTS_QUERY_RESULT;
-    '*[_type == "post" && slug.current == $slug && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  _updatedAt,\n  coverImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  body[]{ ..., _type == "image" => {\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} },\n  seo { title, description, image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} },\n  "related": *[_type == "post" && slug.current != ^.slug.current && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]\n    | order(publishedAt desc)[0...3] {\n      _id,\n      title,\n      "slug": slug.current,\n      publishedAt\n    }\n}': POST_QUERY_RESULT;
+    '*[_type == "offering"]{\n  _id,\n  offeringId,\n  kind,\n  "slug": slug.current,\n  "enSlug": enSlug.current,\n  image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  featured,\n  order,\n  tr{\n  title,\n  summary,\n  intro,\n  audience,\n  included,\n  preparation,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt,\n  seoTitle,\n  seoDescription\n},\n  en{\n  title,\n  summary,\n  intro,\n  audience,\n  included,\n  preparation,\n  focus { title, lead, points[]{ term, detail }, note },\n  faqs[]{ question, answer },\n  need,\n  imageAlt,\n  seoTitle,\n  seoDescription\n}\n}': OFFERINGS_QUERY_RESULT;
+    '*[_type == "post" && (defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())]\n  | order(coalesce(publishedAt, _createdAt) desc) {\n    _id,\n    title,\n    "slug": slug.current,\n    excerpt,\n    publishedAt,\n    coverImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': POSTS_QUERY_RESULT;
+    '*[_type == "post" && (slug.current == $slug || (!defined(slug.current) && string::startsWith(_id, $key))) && (defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  _updatedAt,\n  coverImage{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n},\n  body[]{ ..., _type == "image" => {\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} },\n  seo { title, description, image{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n} },\n  "related": *[_type == "post" && _id != ^._id && (defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())]\n    | order(coalesce(publishedAt, _createdAt) desc)[0...3] {\n      _id,\n      title,\n      "slug": slug.current,\n      publishedAt\n    }\n}': POST_QUERY_RESULT;
     '*[_type == "partner" && defined(name)]\n  | order(order asc, name asc) {\n    _id,\n    name,\n    category,\n    categoryEn,\n    area,\n    instagram,\n    logo{\n  alt,\n  crop,\n  hotspot,\n  asset->{ _id, metadata { lqip, dimensions { width, height } } }\n}\n  }': PARTNERS_QUERY_RESULT;
-    '{\n  "posts": *[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())]{ "slug": slug.current, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
+    '{\n  "posts": *[_type == "post" && (defined(title) || count(body) > 0) && (!defined(publishedAt) || publishedAt <= now())]{ _id, title, "slug": slug.current, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
     '*[_type == "testimonial" && consent == true && defined(quote)]\n  | order(order asc, _createdAt desc) {\n    _id,\n    name,\n    context,\n    contextEn,\n    quote,\n    quoteEn\n  }': TESTIMONIALS_QUERY_RESULT;
   }
 }

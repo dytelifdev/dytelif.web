@@ -18,7 +18,7 @@ export const post = defineType({
       description: "Yazılar Türkçe yayımlanır; İngilizce sitenin blog sayfasında “In Turkish” etiketiyle listelenir.",
       type: "string",
       group: "content",
-      validation: (rule) => rule.required().max(110),
+      validation: (rule) => rule.required().max(110).warning("Kısa bir başlık önerilir (en fazla 110 karakter)."),
     }),
     { ...slugField(), group: "content" },
     defineField({
@@ -27,7 +27,6 @@ export const post = defineType({
       type: "datetime",
       group: "content",
       initialValue: () => new Date().toISOString(),
-      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "excerpt",
@@ -36,7 +35,7 @@ export const post = defineType({
       type: "text",
       rows: 3,
       group: "content",
-      validation: (rule) => rule.required().max(260),
+      validation: (rule) => rule.max(260).warning(),
     }),
     imageField({ name: "coverImage", title: "Kapak görseli", group: "content" }),
     defineField({
@@ -44,7 +43,6 @@ export const post = defineType({
       title: "Yazı",
       type: "blockContent",
       group: "content",
-      validation: (rule) => rule.required(),
     }),
     seoField,
   ],

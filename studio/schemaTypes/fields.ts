@@ -4,13 +4,18 @@ type ImageFieldOptions = {
   name: string;
   title: string;
   description?: string;
-  required?: boolean;
   group?: string | string[];
   hidden?: ConditionalProperty;
 };
 
-/** Image with hotspot and a required alt text whenever an image is set. */
-export function imageField({ name, title, description, required, group, hidden }: ImageFieldOptions) {
+/**
+ * Studio never blocks publishing over an empty or imperfect field: rules here are warnings, and
+ * the site leaves the part out or uses its default. Only an address already taken by another
+ * page is an error.
+ */
+
+/** Image with hotspot; a reminder shows when an image has no alt text. */
+export function imageField({ name, title, description, group, hidden }: ImageFieldOptions) {
   return defineField({
     name,
     title,
@@ -26,14 +31,15 @@ export function imageField({ name, title, description, required, group, hidden }
         description: "Görme engelli ziyaretçiler ve arama motorları için fotoğrafı kısaca anlatın.",
         type: "string",
         validation: (rule) =>
-          rule.custom((alt, context) => {
-            const parent = context.parent as { asset?: unknown } | undefined;
-            if (parent?.asset && !alt?.trim()) return "Görsel eklendiyse alternatif metin zorunludur.";
-            return true;
-          }),
+          rule
+            .custom((alt, context) => {
+              const parent = context.parent as { asset?: unknown } | undefined;
+              if (parent?.asset && !alt?.trim()) return "Görsel için kısa bir alternatif metin yazmanız önerilir.";
+              return true;
+            })
+            .warning(),
       }),
     ],
-    validation: required ? (rule) => rule.required().error("Görsel zorunludur.") : undefined,
   });
 }
 
@@ -58,14 +64,13 @@ export function slugField(source = "title") {
   return defineField({
     name: "slug",
     title: "Bağlantı adresi (slug)",
-    description: "Sayfa adresinde görünür. Başlıktan otomatik üretmek için 'Generate' düğmesini kullanın.",
+    description: "Sayfa adresinde görünür. Başlıktan otomatik üretmek için 'Generate' düğmesini kullanın; boş bırakılırsa site adresi kendisi oluşturur.",
     type: "slug",
     options: {
       source,
       maxLength: 96,
       slugify,
     },
-    validation: (rule) => rule.required().error("Bağlantı adresi zorunludur."),
   });
 }
 
@@ -75,7 +80,7 @@ export const orderField = defineField({
   description: "Küçük sayı önce gösterilir.",
   type: "number",
   initialValue: 10,
-  validation: (rule) => rule.integer().min(0),
+  validation: (rule) => rule.integer().min(0).warning(),
 });
 
 export const seoField = defineField({
@@ -107,8 +112,8 @@ export function localeStringField({ name, title, description, group, max }: Loca
     type: "object",
     options: { columns: 2 },
     fields: [
-      defineField({ name: "tr", title: "Türkçe", type: "string", validation: (rule) => (max ? rule.max(max) : rule) }),
-      defineField({ name: "en", title: "English", type: "string", validation: (rule) => (max ? rule.max(max) : rule) }),
+      defineField({ name: "tr", title: "Türkçe", type: "string", validation: (rule) => (max ? rule.max(max).warning() : rule) }),
+      defineField({ name: "en", title: "English", type: "string", validation: (rule) => (max ? rule.max(max).warning() : rule) }),
     ],
   });
 }
@@ -126,14 +131,14 @@ export function localeTextField({ name, title, description, group, max }: Locale
         title: "Türkçe",
         type: "text",
         rows: 3,
-        validation: (rule) => (max ? rule.max(max) : rule),
+        validation: (rule) => (max ? rule.max(max).warning() : rule),
       }),
       defineField({
         name: "en",
         title: "English",
         type: "text",
         rows: 3,
-        validation: (rule) => (max ? rule.max(max) : rule),
+        validation: (rule) => (max ? rule.max(max).warning() : rule),
       }),
     ],
   });

@@ -38,20 +38,22 @@ const components: PortableTextComponents = {
     },
   },
   types: {
-    image: ({ value }: { value: SanityImageValue & { caption?: string } }) => (
-      <figure className="my-10">
-        {/* Portrait photos are capped to the viewport height so they don't take over the reading column. */}
-        <SanityImage
-          image={value}
-          blur
-          sizes="(min-width: 768px) 680px, 100vw"
-          className="mx-auto h-auto max-h-[80svh] w-auto max-w-full rounded-2xl"
-        />
-        {value.caption ? (
-          <figcaption className="mt-3 text-center text-sm text-ink-soft">{value.caption}</figcaption>
-        ) : null}
-      </figure>
-    ),
+    // An image block left without a photo shows nothing, not an empty frame.
+    image: ({ value }: { value: SanityImageValue & { caption?: string } }) =>
+      !value.asset?._id ? null : (
+        <figure className="my-10">
+          {/* Portrait photos are capped to the viewport height so they don't take over the reading column. */}
+          <SanityImage
+            image={value}
+            blur
+            sizes="(min-width: 768px) 680px, 100vw"
+            className="mx-auto h-auto max-h-[80svh] w-auto max-w-full rounded-2xl"
+          />
+          {value.caption ? (
+            <figcaption className="mt-3 text-center text-sm text-ink-soft">{value.caption}</figcaption>
+          ) : null}
+        </figure>
+      ),
   },
 };
 

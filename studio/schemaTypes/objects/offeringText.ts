@@ -21,13 +21,16 @@ export const offeringText = defineType({
       title: "Başlık",
       description: "Menülerde, kartlarda ve sayfanın başında görünür.",
       type: "string",
-      // Turkish is required; an added page without an English title stays off the English site.
+      // An added page shows once it has a Turkish title; one without an English title stays off the English site.
       validation: (rule) =>
         rule
           .max(80)
           .custom((value, context) =>
-            context.path?.[0] === "tr" && !value?.trim() ? "Türkçe başlık zorunludur." : true,
-          ),
+            context.path?.[0] === "tr" && !value?.trim()
+              ? "Türkçe başlık yazılana kadar yeni eklenen sayfa sitede görünmez."
+              : true,
+          )
+          .warning(),
     }),
     defineField({
       name: "summary",
@@ -86,13 +89,13 @@ export const offeringText = defineType({
               name: "point",
               title: "Madde",
               fields: [
-                defineField({ name: "term", title: "Başlık", type: "string", validation: (rule) => rule.required() }),
+                defineField({ name: "term", title: "Başlık", type: "string", validation: (rule) => rule.required().warning() }),
                 defineField({
                   name: "detail",
                   title: "Açıklama",
                   type: "text",
                   rows: 2,
-                  validation: (rule) => rule.required(),
+                  validation: (rule) => rule.required().warning(),
                 }),
               ],
               preview: { select: { title: "term", subtitle: "detail" } },
@@ -119,13 +122,13 @@ export const offeringText = defineType({
           name: "faq",
           title: "Soru",
           fields: [
-            defineField({ name: "question", title: "Soru", type: "string", validation: (rule) => rule.required() }),
+            defineField({ name: "question", title: "Soru", type: "string", validation: (rule) => rule.required().warning() }),
             defineField({
               name: "answer",
               title: "Cevap",
               type: "text",
               rows: 3,
-              validation: (rule) => rule.required(),
+              validation: (rule) => rule.required().warning(),
             }),
           ],
           preview: { select: { title: "question", subtitle: "answer" } },

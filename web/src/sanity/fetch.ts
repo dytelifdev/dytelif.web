@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { autoSlug, autoSlugKey } from "@/lib/slugify";
 import { sanity } from "./client";
 import {
   OFFERINGS_QUERY,
@@ -29,6 +30,17 @@ function cached(...tags: ContentTag[]) {
  */
 const NO_STORE = { cache: "no-store" } as const;
 
+type Titled = { _id: string; title: string | null; slug: string | null };
+
+/** Studio lets a post go out without a title or address; the site fills both in. */
+function completePost<T extends Titled>(post: T) {
+  return {
+    ...post,
+    title: post.title?.trim() || "Blog yazısı",
+    slug: post.slug?.trim() || autoSlug(post.title, post._id, "yazi"),
+  };
+}
+
 export async function getSettings() {
   "use cache";
   cached("siteSettings");
@@ -39,19 +51,25 @@ export async function getSettings() {
 export async function getOfferingContent() {
   "use cache";
   cached("offering");
-  return sanity.fetch(OFFERINGS_QUERY, {}, NO_STORE);
+  const entries = await sanity.fetch(OFFERINGS_QUERY, {}, NO_STORE);
+  // Built-in pages have their address in the code; an added page without one gets it from its title.
+  return entries.map((entry) =>
+    entry.offeringId ? entry : { ...entry, slug: entry.slug?.trim() || autoSlug(entry.tr?.title, entry._id, "sayfa") },
+  );
 }
 
 export async function getPosts() {
   "use cache";
   cached("post");
-  return sanity.fetch(POSTS_QUERY, {}, NO_STORE);
+  return (await sanity.fetch(POSTS_QUERY, {}, NO_STORE)).map(completePost);
 }
 
 export async function getPost(slug: string) {
   "use cache";
   cached("post");
-  return sanity.fetch(POST_QUERY, { slug }, NO_STORE);
+  // No id starts with "-", so an address without an id part matches by slug alone.
+  const post = await sanity.fetch(POST_QUERY, { slug, key: autoSlugKey(slug) ?? "-" }, NO_STORE);
+  return post ? { ...completePost(post), related: (post.related ?? []).map(completePost) } : null;
 }
 
 export async function getPartners() {
@@ -63,7 +81,8 @@ export async function getPartners() {
 export async function getSitemapEntries() {
   "use cache";
   cached("post");
-  return sanity.fetch(SITEMAP_QUERY, {}, NO_STORE);
+  const { posts } = await sanity.fetch(SITEMAP_QUERY, {}, NO_STORE);
+  return { posts: (posts ?? []).map(completePost) };
 }
 
 /**

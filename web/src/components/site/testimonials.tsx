@@ -73,6 +73,7 @@ export async function Testimonials({ locale, tone = "sand" }: { locale: Locale; 
           {list.map((item) => {
             const english = locale === "en" && Boolean(item.quoteEn?.trim());
             const quote = english ? item.quoteEn : item.quote;
+            const name = item.name?.trim() || (locale === "tr" ? "Danışan" : "Client");
             const context = (locale === "en" && item.contextEn?.trim()) || item.context;
             return (
               <li key={item._id}>
@@ -91,10 +92,10 @@ export async function Testimonials({ locale, tone = "sand" }: { locale: Locale; 
                       aria-hidden="true"
                       className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white"
                     >
-                      {(item.name ?? "").trim().charAt(0).toLocaleUpperCase("tr")}
+                      {name.charAt(0).toLocaleUpperCase("tr")}
                     </span>
                     <span>
-                      <span className="block font-bold">{item.name}</span>
+                      <span className="block font-bold">{name}</span>
                       {context ? <span className="text-sm text-ink-soft">{context}</span> : null}
                     </span>
                   </figcaption>

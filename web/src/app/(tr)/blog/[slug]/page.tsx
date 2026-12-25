@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   if (!post) return { title: "Sayfa bulunamadı", robots: { index: false } };
   return {
     title: post.seo?.title || post.title,
-    description: post.seo?.description || post.excerpt,
+    description: post.seo?.description || post.excerpt || undefined,
     // Posts exist only in Turkish: no English alternate.
     alternates: { canonical: `${pagePath("blog", "tr")}/${post.slug}` },
     openGraph: await openGraph(
@@ -56,8 +56,8 @@ async function Post({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
           "@context": "https://schema.org",
           "@type": "BlogPosting",
           headline: post.title,
-          description: post.excerpt,
-          datePublished: post.publishedAt,
+          description: post.excerpt ?? undefined,
+          datePublished: post.publishedAt ?? undefined,
           dateModified: post._updatedAt,
           mainEntityOfPage: `${SITE.url}${path}`,
           author: { "@type": "Person", name: PROFILE.name, jobTitle: PROFILE.title, url: SITE.url },
@@ -70,16 +70,10 @@ async function Post({ params }: Pick<PageProps<"/blog/[slug]">, "params">) {
         lead={post.excerpt}
         crumbs={[
           { href: pagePath("blog", "tr"), label: "Blog" },
-          { href: path, label: post.title ?? "" },
+          { href: path, label: post.title },
         ]}
       />
-      <Article
-        title={post.title ?? SITE.name}
-        path={path}
-        publishedAt={post.publishedAt}
-        cover={post.coverImage}
-        body={post.body}
-      />
+      <Article title={post.title} path={path} publishedAt={post.publishedAt} cover={post.coverImage} body={post.body} />
       {post.related.length > 0 ? (
         // Ivory like the article above, so the page meets the footer's ivory edge; a line divides them.
         <Section tone="ivory" aria-labelledby="diger-yazilar" className="pb-16 sm:pb-20 lg:pb-24">

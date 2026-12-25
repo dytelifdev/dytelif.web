@@ -50,7 +50,7 @@ export const offering = defineType({
       name: "slug",
       title: "Sayfa adresi",
       description:
-        "Türkçe başlıktan üretmek için “Generate” düğmesine basın. Sayfa yayımlandıktan sonra değiştirmeyin; eski bağlantılar çalışmaz.",
+        "Türkçe başlıktan üretmek için “Generate” düğmesine basın. Boş bırakılırsa site adresi kendisi oluşturur. Sayfa yayımlandıktan sonra değiştirmeyin; eski bağlantılar çalışmaz.",
       type: "slug",
       group: "tr",
       hidden: ({ document }) => isBuiltIn(document),
@@ -60,10 +60,6 @@ export const offering = defineType({
         slugify,
         isUnique: (slug, context) => isFreeAddress(slug, context, "slug"),
       },
-      validation: (rule) =>
-        rule.custom((value, context) =>
-          isBuiltIn(context.document) || value?.current ? true : "Sayfa adresi zorunludur.",
-        ),
     }),
     imageField({
       name: "image",
@@ -83,7 +79,7 @@ export const offering = defineType({
     defineField({
       name: "enSlug",
       title: "Page address (English)",
-      description: "İngilizce başlıktan üretmek için “Generate” düğmesine basın.",
+      description: "İngilizce başlıktan üretmek için “Generate” düğmesine basın. Boş bırakılırsa Türkçe adres kullanılır.",
       type: "slug",
       group: "en",
       hidden: ({ document }) => isBuiltIn(document),
@@ -93,12 +89,6 @@ export const offering = defineType({
         slugify,
         isUnique: (slug, context) => isFreeAddress(slug, context, "enSlug"),
       },
-      validation: (rule) =>
-        rule.custom((value, context) => {
-          const document = context.document as { offeringId?: string; en?: { title?: string } } | undefined;
-          if (isBuiltIn(document) || value?.current || !document?.en?.title?.trim()) return true;
-          return "İngilizce başlık yazıldıysa İngilizce sayfa adresi de gerekir.";
-        }),
     }),
     defineField({
       name: "kind",
@@ -132,7 +122,7 @@ export const offering = defineType({
       description: "Menülerde ve listelerde küçük sayı önce gelir.",
       type: "number",
       group: "settings",
-      validation: (rule) => rule.integer().min(0),
+      validation: (rule) => rule.integer().min(0).warning(),
     }),
   ],
   orderings: [{ title: "Sıra", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],

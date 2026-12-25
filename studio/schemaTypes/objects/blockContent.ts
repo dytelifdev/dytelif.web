@@ -42,7 +42,8 @@ export const blockContent = defineType({
                       !value || SAFE_URL.test(value)
                         ? true
                         : "https://, mailto:, tel: ya da site içi bir yol (/blog gibi) girin.",
-                    ),
+                    )
+                    .warning(),
               }),
             ],
           }),
@@ -58,7 +59,7 @@ export const blockContent = defineType({
           name: "alt",
           title: "Alternatif metin",
           type: "string",
-          validation: (rule) => rule.required().error("Alternatif metin zorunludur."),
+          validation: (rule) => rule.required().warning("Görsel için kısa bir alternatif metin yazmanız önerilir."),
         }),
         defineField({ name: "caption", title: "Görsel altı yazısı", type: "string" }),
       ],
