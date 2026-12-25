@@ -8,6 +8,10 @@ vi.mock("resend", () => ({
   },
 }));
 
+// Studio's pages: one specialty added there with the "+" button.
+const offeringContent = vi.hoisted(() => vi.fn());
+vi.mock("@/sanity/fetch", () => ({ getOfferingContent: offeringContent }));
+
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const INBOX = "info.elifsudeozkan@gmail.com";
 
@@ -60,6 +64,16 @@ function request(body: unknown) {
 }
 
 beforeEach(() => {
+  offeringContent.mockReset();
+  offeringContent.mockResolvedValue([
+    {
+      _id: "added-1",
+      offeringId: null,
+      kind: "specialty",
+      slug: "cocuklarda-istah",
+      tr: { title: "Çocuklarda İştah" },
+    },
+  ]);
   send.mockReset();
   send.mockResolvedValue({ data: { id: "email_1" }, error: null });
   siteverify.mockReset();
@@ -197,6 +211,20 @@ describe("POST /api/contact: e-mail", () => {
     await POST(request({ ...appointment, specialty: "gebelik-donemi-beslenmesi" }));
     const mail = send.mock.calls[0][0];
     expect(mail.text).toContain("Talep edilen danışmanlık: Gebelik ve Emzirme Döneminde Beslenme");
+  });
+
+  it("names a specialty added in Studio by its title", async () => {
+    const POST = await loadRoute();
+    await POST(request({ ...appointment, specialty: "cocuklarda-istah" }));
+    const mail = send.mock.calls[0][0];
+    expect(mail.text).toContain("Talep edilen danışmanlık: Çocuklarda İştah");
+  });
+
+  it("still sends the e-mail when Studio cannot be reached", async () => {
+    offeringContent.mockRejectedValue(new Error("sanity down"));
+    const POST = await loadRoute();
+    expect((await POST(request({ ...appointment, specialty: "cocuklarda-istah" }))).status).toBe(200);
+    expect(send.mock.calls[0][0].text).toContain("Talep edilen danışmanlık: cocuklarda-istah");
   });
 
   it("names the no-choice options in Turkish", async () => {
